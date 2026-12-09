@@ -2,6 +2,7 @@ import { init, t, apply, setLanguage, SUPPORTED } from './i18n.js';
 import { confirmDialog } from './dialog.js';
 
 const langSelect = document.getElementById('lang');
+const sizeSelect = document.getElementById('size');
 const clearBtn = document.getElementById('clearAll');
 const versionEl = document.getElementById('version');
 const notice = document.createElement('p');
@@ -43,6 +44,9 @@ async function boot() {
 
   const stored = (await chrome.storage.local.get('lang')).lang;
   langSelect.value = stored && SUPPORTED.includes(stored) ? stored : 'auto';
+
+  const size = (await chrome.storage.local.get('popupWidth')).popupWidth;
+  sizeSelect.value = ['372', '500', '680'].includes(String(size)) ? String(size) : '680';
   document.querySelector('.card').after(notice);
 }
 
@@ -63,6 +67,11 @@ clearBtn.addEventListener('click', async () => {
   const res = await send('clearAll');
   if (!res.ok) return flash(errText(res.error));
   flash(t('noticeCleared'));
+});
+
+sizeSelect.addEventListener('change', async () => {
+  await chrome.storage.local.set({ popupWidth: Number(sizeSelect.value) });
+  flash(t('sizeHint'));
 });
 
 chrome.storage.onChanged.addListener(async (changes, area) => {

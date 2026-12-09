@@ -1,4 +1,10 @@
 {
+  "sizeLabel": { "message": "ขนาดป็อปอัป" },
+  "sizeSmall": { "message": "เล็ก (372 px)" },
+  "sizeMedium": { "message": "กลาง (500 px)" },
+  "sizeLarge": { "message": "ใหญ่ (680 px)" },
+  "sizeHint": { "message": "มีผลเมื่อเปิดป็อปอัปครั้งถัดไป" },
+
   "pNetR4": { "message": "โหลดรูปโปรไฟล์จาก CDN ของ Roblox" },
 
   "userAt": { "message": "@$1" },

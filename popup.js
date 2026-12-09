@@ -714,9 +714,17 @@ sortEl.addEventListener('change', () => {
   render(false);
 });
 
+/** ความกว้างป็อปอัปที่ผู้ใช้เลือก (ค่าเริ่มต้น 680) */
+async function applyWidth() {
+  const stored = (await chrome.storage.local.get('popupWidth')).popupWidth;
+  const width = [372, 500, 680].includes(Number(stored)) ? Number(stored) : 680;
+  document.body.style.width = `${width}px`;
+}
+
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
   if (changes.checkProgress) applyProgress(changes.checkProgress.newValue);
+  if (changes.popupWidth) await applyWidth();
   if (changes.lang) {
     await init();
     apply();
@@ -726,4 +734,5 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 await init();
 apply();
+await applyWidth();
 await render();

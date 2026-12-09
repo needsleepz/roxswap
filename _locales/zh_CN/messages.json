@@ -1,4 +1,10 @@
 {
+  "sizeLabel": { "message": "弹窗大小" },
+  "sizeSmall": { "message": "紧凑 (372 px)" },
+  "sizeMedium": { "message": "中等 (500 px)" },
+  "sizeLarge": { "message": "大 (680 px)" },
+  "sizeHint": { "message": "下次打开弹窗时生效。" },
+
   "pNetR4": { "message": "从 Roblox 的 CDN 加载头像图片" },
 
   "userAt": { "message": "@$1" },

@@ -29,7 +29,6 @@ body {
 
 body {
   width: 680px;
-  max-width: 100vw;
   background: var(--bg);
   color: var(--text);
   font: 13.5px/1.5 "Segoe UI", "Noto Sans Thai", system-ui, sans-serif;

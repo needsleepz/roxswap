@@ -1,4 +1,10 @@
 {
+  "sizeLabel": { "message": "Popup size" },
+  "sizeSmall": { "message": "Compact (372 px)" },
+  "sizeMedium": { "message": "Medium (500 px)" },
+  "sizeLarge": { "message": "Large (680 px)" },
+  "sizeHint": { "message": "Applies the next time you open the popup." },
+
   "pNetR4": { "message": "Loads avatar images from Roblox's CDN" },
 
   "userAt": { "message": "@$1" },

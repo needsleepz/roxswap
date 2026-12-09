@@ -34,6 +34,7 @@ because there is no backend at all.
 | **Copy all** | Copy every stored `.ROBLOSECURITY` in one go |
 | **Keyboard first** | `/` to search, `1`–`9` to switch, arrow keys + `Enter` |
 | **5 languages** | English, ไทย, 简体中文, Español, Português (Brasil) |
+| **Popup size** | Compact, medium or large — pick it in settings |
 
 ## Privacy
 
@@ -154,7 +155,7 @@ RoxSwap เป็นทางเลือกโอเพนซอร์สสำ
 - ปุ่ม **คัดลอกทั้งหมด** คัดลอกทุกค่าในครั้งเดียว
 - กด **⇄** เพื่อสลับ — ระบบล้างคุกกี้เดิม ใส่ชุดใหม่ ยืนยันตัวตน แล้วโหลดแท็บใหม่ให้
 - ดับเบิลคลิกชื่อเพื่อเปลี่ยนชื่อ, ดับเบิลคลิกบรรทัด `ID …` เพื่อใส่โน้ต
-- กด **⚙** เพื่อเปลี่ยนภาษาและจัดการข้อมูลในเครื่อง
+- กด **⚙** เพื่อเปลี่ยนภาษา ปรับขนาดป็อปอัป และจัดการข้อมูลในเครื่อง
 
 ### ความเป็นส่วนตัว
 
