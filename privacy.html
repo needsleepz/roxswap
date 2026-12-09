@@ -1,152 +1,113 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Box Swap — ความเป็นส่วนตัว</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        --bg: #0d0f14;
-        --panel: #161a22;
-        --line: #262c38;
-        --text: #eef1f6;
-        --muted: #8b93a3;
-        --ok: #3ddc97;
-        --warn: #ffc94a;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        padding: 40px 20px 80px;
-        background: var(--bg);
-        color: var(--text);
-        font: 14px/1.7 "Segoe UI", "Noto Sans Thai", system-ui, sans-serif;
-      }
-      main { max-width: 760px; margin: 0 auto; }
-      h1 { font-size: 24px; margin: 0 0 4px; }
-      .sub { color: var(--muted); margin: 0 0 28px; }
-      section {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 18px 20px;
-        margin-bottom: 14px;
-      }
-      h2 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
-      p { margin: 0 0 10px; }
-      p:last-child { margin-bottom: 0; }
-      ul { margin: 0; padding-left: 20px; }
-      li { margin-bottom: 6px; }
-      code {
-        background: #0b0d12;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 1px 6px;
-        font-size: 12.5px;
-      }
-      table { width: 100%; border-collapse: collapse; font-size: 13px; }
-      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-      th { color: var(--muted); font-weight: 600; }
-      tr:last-child td { border-bottom: 0; }
-      .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
-      .pill.ok { background: rgba(61, 220, 151, 0.14); color: var(--ok); }
-      .pill.warn { background: rgba(255, 201, 74, 0.14); color: var(--warn); }
-      .big { font-size: 15px; font-weight: 700; }
-      footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 26px; }
-    </style>
+    <title>RoxSwap</title>
+    <link rel="stylesheet" href="privacy.css" />
   </head>
   <body>
     <main>
-      <h1>🔒 Box Swap ไม่เก็บข้อมูลของคุณ</h1>
-      <p class="sub">เอกสารนี้คือสัญญาความโปร่งใสของส่วนขยายทั้งหมด</p>
+      <h1 data-i18n="pTitle"></h1>
+      <p class="sub" data-i18n="pSub"></p>
 
       <section>
-        <h2>สรุปสั้น ๆ</h2>
-        <p class="big">ไม่มีเซิร์ฟเวอร์ ไม่มีบัญชีผู้ใช้ ไม่มี analytics ไม่มีโฆษณา ไม่มี remote code</p>
-        <p>
-          ทุกอย่างทำงานในเบราว์เซอร์ของคุณ ข้อมูลบัญชีถูกเขียนลง
-          <code>chrome.storage.local</code> ซึ่งอยู่ในโปรไฟล์ Chrome ของเครื่องนี้เท่านั้น
-          ถอนการติดตั้งเมื่อไหร่ ข้อมูลก็หายไปพร้อมกัน
-        </p>
+        <h2 data-i18n="pSumTitle"></h2>
+        <p class="big" data-i18n="pSumBody"></p>
+        <p data-i18n="pSumBody2"></p>
       </section>
 
       <section>
-        <h2>เราเก็บอะไร</h2>
+        <h2 data-i18n="pWhatTitle"></h2>
         <ul>
-          <li>คุกกี้ของ <code>roblox.com</code> ทั้งชุด ณ ตอนที่คุณกด “เพิ่มบัญชี” (รวม <code>.ROBLOSECURITY</code>)</li>
-          <li>ID ผู้ใช้ ชื่อผู้ใช้ ชื่อที่แสดง และ URL รูปโปรไฟล์ ที่ได้จาก Roblox เอง</li>
-          <li>สถานะปักหมุด ชื่อเล่นที่คุณตั้ง และเวลาที่เพิ่มบัญชี</li>
+          <li data-i18n="pWhat1"></li>
+          <li data-i18n="pWhat2"></li>
+          <li data-i18n="pWhat3"></li>
         </ul>
-        <p>คุกกี้คือสิ่งที่ทำให้คุณล็อกอินอยู่แล้ว — Box Swap แค่เก็บสำเนาไว้ในเครื่องเพื่อเอากลับมาใช้ทีหลัง</p>
+        <p data-i18n="pWhatNote"></p>
       </section>
 
       <section>
-        <h2>เราไม่เก็บอะไร</h2>
+        <h2 data-i18n="pNotTitle"></h2>
         <ul>
-          <li>รหัสผ่าน Roblox</li>
-          <li>ประวัติการเข้าชม หน้าที่เปิด หรือเนื้อหาในหน้าเว็บ</li>
-          <li>ข้อมูลการเงิน จำนวน Robux หรือรายการซื้อ</li>
-          <li>ข้อมูลระบุตัวตนใด ๆ นอกเหนือจากที่กล่าวข้างต้น</li>
+          <li data-i18n="pNot1"></li>
+          <li data-i18n="pNot2"></li>
+          <li data-i18n="pNot3"></li>
+          <li data-i18n="pNot4"></li>
         </ul>
       </section>
 
       <section>
-        <h2>การเชื่อมต่อเครือข่ายทั้งหมด</h2>
-        <p>มีเพียง 3 ปลายทาง และทั้งหมดคือโดเมนของ Roblox เอง</p>
+        <h2 data-i18n="pNetTitle"></h2>
+        <p data-i18n="pNetBody"></p>
         <table>
-          <tr><th>ปลายทาง</th><th>ใช้ทำอะไร</th><th>ผู้รับข้อมูล</th></tr>
+          <tr>
+            <th data-i18n="pNetH1"></th>
+            <th data-i18n="pNetH2"></th>
+            <th data-i18n="pNetH3"></th>
+          </tr>
           <tr>
             <td><code>users.roblox.com/v1/users/authenticated</code></td>
-            <td>ยืนยันว่าคุกกี้ที่บันทึกไว้ยังใช้ได้ และเป็นบัญชีไหน</td>
+            <td data-i18n="pNetR1"></td>
             <td>Roblox</td>
           </tr>
           <tr>
             <td><code>thumbnails.roblox.com</code></td>
-            <td>โหลดรูปโปรไฟล์มาแสดงในรายการ</td>
+            <td data-i18n="pNetR2"></td>
             <td>Roblox</td>
           </tr>
           <tr>
             <td><code>www.roblox.com</code></td>
-            <td>โหลดแท็บที่เปิดอยู่ใหม่หลังสลับบัญชี</td>
+            <td data-i18n="pNetR3"></td>
             <td>Roblox</td>
           </tr>
         </table>
-        <p>ไม่มีคำขอไปยังโดเมนของเรา เพราะเราไม่มีโดเมน</p>
+        <p data-i18n="pNetFoot"></p>
       </section>
 
       <section>
-        <h2>สิทธิ์ที่ขอ และเหตุผล</h2>
+        <h2 data-i18n="pPermTitle"></h2>
         <table>
-          <tr><th>สิทธิ์</th><th>ทำไมต้องใช้</th></tr>
-          <tr><td><code>cookies</code></td><td>อ่าน/เขียน/ลบคุกกี้ Roblox เพื่อสลับบัญชี</td></tr>
-          <tr><td><code>storage</code> + <code>unlimitedStorage</code></td><td>เก็บรายการบัญชีในเครื่องแบบไม่จำกัดจำนวน</td></tr>
-          <tr><td><code>tabs</code></td><td>โหลดแท็บ Roblox ใหม่ให้เซสชันใหม่มีผลทันที</td></tr>
-          <tr><td><code>host: https://*.roblox.com/*</code></td><td>จำกัดการเข้าถึงไว้ที่ Roblox เท่านั้น</td></tr>
+          <tr>
+            <th data-i18n="pPermH1"></th>
+            <th data-i18n="pPermH2"></th>
+          </tr>
+          <tr><td><code>cookies</code></td><td data-i18n="pPermR1"></td></tr>
+          <tr><td><code>storage</code> + <code>unlimitedStorage</code></td><td data-i18n="pPermR2"></td></tr>
+          <tr><td><code>tabs</code></td><td data-i18n="pPermR3"></td></tr>
+          <tr><td><code>host: https://*.roblox.com/*</code></td><td data-i18n="pPermR4"></td></tr>
         </table>
-        <p>ไม่มีสิทธิ์ <code>&lt;all_urls&gt;</code> ไม่มี <code>scripting</code> ไม่มี content script ฉีดลงหน้าเว็บ</p>
+        <p data-i18n="pPermNote"></p>
       </section>
 
       <section>
-        <h2>ตรวจสอบได้ด้วยตัวเอง</h2>
+        <h2 data-i18n="pVerifyTitle"></h2>
         <ul>
-          <li>เปิด <code>chrome://extensions</code> → Box Swap → “Service worker” เพื่ออ่านโค้ดที่รันอยู่</li>
-          <li>เปิด DevTools → แท็บ Network ของ service worker แล้วดูว่ามีคำขอออกนอก Roblox ไหม</li>
-          <li>ดูข้อมูลดิบได้ที่ DevTools → Application → Storage → Extension storage</li>
-          <li>ไฟล์ทั้งหมดเป็น JS/CSS/HTML ล้วน ไม่มีไฟล์ที่คอมไพล์หรือ obfuscate</li>
+          <li data-i18n="pVerify1"></li>
+          <li data-i18n="pVerify2"></li>
+          <li data-i18n="pVerify3"></li>
+          <li data-i18n="pVerify4"></li>
         </ul>
       </section>
 
       <section>
-        <h2>ข้อควรระวังตามจริง</h2>
+        <h2 data-i18n="pWarnTitle"></h2>
         <ul>
-          <li>คุกกี้ที่เก็บไว้ <b>ใช้ล็อกอินได้เท่ารหัสผ่าน</b> ใครได้ไฟล์โปรไฟล์ Chrome ไปก็เข้าบัญชีได้</li>
-          <li>ถ้าเปิด sync ของ Chrome ไว้ <code>chrome.storage.local</code> จะไม่ถูก sync ขึ้นคลาวด์ (ต่างจาก <code>storage.sync</code>)</li>
-          <li>กด “คัดลอกคุกกี้” หรือ “สำรองข้อมูล” แล้วข้อมูลจะออกจากเครื่องตามที่คุณสั่ง — ไฟล์ JSON สำรองมีคุกกี้อยู่ข้างใน</li>
-          <li>ฟีเจอร์ “ตรวจสอบทั้งหมด” จะสลับบัญชีไปทีละคนชั่วคราว แล้วคืนเซสชันเดิมให้เมื่อจบ</li>
+          <li data-i18n="pWarn1"></li>
+          <li data-i18n="pWarn2"></li>
+          <li data-i18n="pWarn3"></li>
+          <li data-i18n="pWarn4"></li>
         </ul>
       </section>
 
-      <footer>Box Swap · ไม่มีเซิร์ฟเวอร์ · ไม่มีอะไรออกจากเครื่องคุณโดยไม่จำเป็น</footer>
+      <section class="legal">
+        <h2 data-i18n="aboutTitle"></h2>
+        <p data-i18n="aboutBody"></p>
+        <p class="disclaimer" data-i18n="disclaimer"></p>
+      </section>
+
+      <footer data-i18n="pFoot"></footer>
     </main>
+
+    <script src="privacy.js" type="module"></script>
   </body>
 </html>

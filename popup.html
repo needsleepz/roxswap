@@ -1,34 +1,35 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Box Swap</title>
+    <title>RoxSwap</title>
     <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="dialog.css" />
   </head>
   <body>
     <div class="app">
       <header class="bar">
         <div class="brand">
-          <span class="logo" aria-hidden="true">B</span>
+          <span class="logo" aria-hidden="true">R</span>
           <div class="brand-text">
-            <strong>Box Swap</strong>
-            <span id="count" class="count">0 บัญชี</span>
+            <strong>RoxSwap</strong>
+            <span id="count" class="count">0</span>
           </div>
         </div>
         <div class="bar-actions">
-          <button id="selectMode" class="icon-btn" title="เลือกหลายบัญชี" aria-label="เลือกหลายบัญชี">☑</button>
-          <button id="refresh" class="icon-btn" title="โหลดแท็บ Roblox ใหม่" aria-label="โหลดแท็บใหม่">⟳</button>
-          <button id="privacy" class="icon-btn" title="ความเป็นส่วนตัว" aria-label="ความเป็นส่วนตัว">🔒</button>
+          <button id="selectMode" class="icon-btn" data-i18n-title="selectMode" data-i18n-aria="selectMode">☑</button>
+          <button id="refresh" class="icon-btn" data-i18n-title="refresh" data-i18n-aria="refresh">⟳</button>
+          <button id="settings" class="icon-btn" data-i18n-title="settings" data-i18n-aria="settings">⚙</button>
         </div>
       </header>
 
       <div class="toolbar">
-        <input id="search" type="search" autocomplete="off" placeholder="ค้นหาชื่อ / @user / ID" />
-        <select id="sort" title="เรียงลำดับ">
-          <option value="recent">ล่าสุด</option>
-          <option value="name">ชื่อ A–Z</option>
-          <option value="group">ตามกลุ่ม</option>
-          <option value="status">สถานะ</option>
+        <input id="search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" />
+        <select id="sort" data-i18n-title="sortRecent">
+          <option value="recent" data-i18n="sortRecent"></option>
+          <option value="name" data-i18n="sortName"></option>
+          <option value="group" data-i18n="sortGroup"></option>
+          <option value="status" data-i18n="sortStatus"></option>
         </select>
       </div>
 
@@ -44,21 +45,19 @@
       <main id="list" class="list" aria-live="polite"></main>
 
       <div id="empty" class="empty" hidden>
-        <p class="empty-title">ยังไม่มีบัญชี</p>
-        <p class="empty-sub">ล็อกอิน Roblox ในแท็บนี้แล้วกดปุ่มด้านล่าง หรือวางคุกกี้เอง</p>
+        <p class="empty-title"></p>
+        <p class="empty-sub"></p>
       </div>
 
       <div id="bulkBar" class="bulk" hidden>
-        <span id="bulkCount" class="bulk-count">0 ที่เลือก</span>
-        <select id="bulkGroup" title="ย้ายไปกลุ่ม">
-          <option value="">ย้ายไปกลุ่ม…</option>
-        </select>
-        <button id="bulkDelete" class="danger">ลบ</button>
-        <button id="bulkClear" class="ghost">ยกเลิก</button>
+        <span id="bulkCount" class="bulk-count"></span>
+        <select id="bulkGroup" title=""></select>
+        <button id="bulkDelete" class="danger" data-i18n="delete"></button>
+        <button id="bulkClear" class="ghost" data-i18n="cancel"></button>
       </div>
 
       <footer id="foot" class="foot">
-        <button id="addCurrent" class="primary">+ เพิ่มบัญชีที่ใช้อยู่</button>
+        <button id="addCurrent" class="primary" data-i18n="addCurrent"></button>
 
         <div class="cookie-row">
           <input
@@ -66,25 +65,25 @@
             type="password"
             autocomplete="off"
             spellcheck="false"
-            placeholder="วาง .ROBLOSECURITY ที่นี่"
+            data-i18n-placeholder="cookiePlaceholder"
           />
-          <button id="addCookie" class="ghost">+ เพิ่ม</button>
+          <button id="addCookie" class="ghost" data-i18n="add"></button>
         </div>
 
         <div class="tools">
-          <button id="checkAll" class="link">ตรวจสอบทั้งหมด</button>
-          <button id="exportBtn" class="link">สำรองข้อมูล</button>
-          <button id="importBtn" class="link">กู้คืน</button>
+          <button id="checkAll" class="link" data-i18n="checkAll"></button>
+          <button id="exportBtn" class="link" data-i18n="export"></button>
+          <button id="importBtn" class="link" data-i18n="import"></button>
           <input id="importFile" type="file" accept="application/json,.json" hidden />
         </div>
 
-        <p class="privacy-line">เก็บในเครื่อง 100% · ไม่มีเซิร์ฟเวอร์ · ไม่มี analytics</p>
+        <p class="privacy-line" data-i18n="privacyLine"></p>
       </footer>
     </div>
 
     <template id="cardTemplate">
       <article class="card">
-        <input class="pick" type="checkbox" aria-label="เลือกบัญชี" />
+        <input class="pick" type="checkbox" />
         <img class="avatar" alt="" loading="lazy" />
         <div class="card-body">
           <div class="names">
@@ -94,16 +93,16 @@
           <span class="uid"></span>
           <span class="note" hidden></span>
           <div class="card-actions">
-            <select class="group" title="กลุ่ม"></select>
-            <button class="fav" title="ปักหมุด">☆</button>
-            <button class="swap" title="สลับไปบัญชีนี้">⇄</button>
-            <button class="copy" title="คัดลอกคุกกี้">⧉</button>
-            <button class="profile" title="เปิดโปรไฟล์">↗</button>
-            <button class="del" title="ลบบัญชี">🗑</button>
+            <select class="group"></select>
+            <button class="fav">☆</button>
+            <button class="swap">⇄</button>
+            <button class="copy">⧉</button>
+            <button class="profile">↗</button>
+            <button class="del">🗑</button>
           </div>
         </div>
-        <span class="badge" hidden>กำลังใช้</span>
-        <span class="expired" hidden>หมดอายุ</span>
+        <span class="badge" hidden></span>
+        <span class="expired" hidden></span>
       </article>
     </template>
 

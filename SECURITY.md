@@ -1,6 +1,6 @@
 # Security & Privacy Policy
 
-Box Swap ถูกออกแบบให้ตรวจสอบได้ด้วยตาตัวเอง
+RoxSwap ถูกออกแบบให้ตรวจสอบได้ด้วยตาตัวเอง
 
 ## สัญญาหลัก
 
@@ -23,7 +23,7 @@ Box Swap ถูกออกแบบให้ตรวจสอบได้ด�
 ## วิธีตรวจสอบ
 
 - อ่าน `background.js` — มี `fetch` ทั้งหมด 2 จุด และชี้ไปที่ Roblox เท่านั้น
-- เปิด `chrome://extensions` → Box Swap → *Service worker* เพื่อดูโค้ดที่รันจริง
+- เปิด `chrome://extensions` → RoxSwap → *Service worker* เพื่อดูโค้ดที่รันจริง
 - เปิด DevTools → Network แล้วดูว่าไม่มีคำขอออกนอกตารางด้านบน
 
 ## สิ่งที่ถือว่าเป็นความลับ

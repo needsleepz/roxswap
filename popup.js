@@ -1,3 +1,6 @@
+import { init, t, apply } from './i18n.js';
+import { confirmDialog, promptDialog, choiceDialog } from './dialog.js';
+
 const listEl = document.getElementById('list');
 const emptyEl = document.getElementById('empty');
 const countEl = document.getElementById('count');
@@ -7,7 +10,7 @@ const cookieInput = document.getElementById('cookieInput');
 const addCurrentBtn = document.getElementById('addCurrent');
 const addCookieBtn = document.getElementById('addCookie');
 const refreshBtn = document.getElementById('refresh');
-const privacyBtn = document.getElementById('privacy');
+const settingsBtn = document.getElementById('settings');
 const selectModeBtn = document.getElementById('selectMode');
 const searchEl = document.getElementById('search');
 const sortEl = document.getElementById('sort');
@@ -47,12 +50,19 @@ function send(type, payload = {}) {
   return new Promise((resolve) => {
     chrome.runtime.sendMessage({ type, ...payload }, (response) => {
       if (chrome.runtime.lastError) {
-        resolve({ ok: false, error: chrome.runtime.lastError.message });
+        resolve({ ok: false, error: { text: chrome.runtime.lastError.message } });
         return;
       }
-      resolve(response ?? { ok: false, error: 'ไม่มีการตอบกลับ' });
+      resolve(response ?? { ok: false, error: { code: 'errUnknown' } });
     });
   });
+}
+
+function errText(error) {
+  if (!error) return t('errUnknown');
+  if (typeof error === 'string') return error;
+  if (error.code) return t(error.code, ...(error.subs ?? []));
+  return error.text || t('errUnknown');
 }
 
 function notice(text, isError = false) {
@@ -106,11 +116,11 @@ function sorted(list) {
   const byGroup = (a, b) => {
     const an = groupById(a.groupId)?.name ?? '~';
     const bn = groupById(b.groupId)?.name ?? '~';
-    return an.localeCompare(bn, 'th');
+    return an.localeCompare(bn);
   };
   copy.sort((a, b) => {
     if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
-    if (state.sort === 'name') return a.displayName.localeCompare(b.displayName, 'th');
+    if (state.sort === 'name') return a.displayName.localeCompare(b.displayName);
     if (state.sort === 'group') return byGroup(a, b);
     if (state.sort === 'status') {
       const rank = (x) => (x.status === 'expired' ? 0 : x.status === 'ok' ? 1 : 2);
@@ -144,11 +154,11 @@ function chip(label, value, options = {}) {
 
 function renderChips() {
   chipsEl.replaceChildren();
-  chipsEl.append(chip(`ทั้งหมด ${state.accounts.length}`, 'all'));
+  chipsEl.append(chip(t('chipAll', state.accounts.length), 'all'));
   const favCount = state.accounts.filter((a) => a.favorite).length;
-  if (favCount) chipsEl.append(chip(`★ ${favCount}`, 'fav'));
+  if (favCount) chipsEl.append(chip(t('chipFav', favCount), 'fav'));
   const expiredCount = state.accounts.filter((a) => a.status === 'expired').length;
-  if (expiredCount) chipsEl.append(chip(`⚠ ${expiredCount}`, 'expired'));
+  if (expiredCount) chipsEl.append(chip(t('chipExpired', expiredCount), 'expired'));
 
   for (const group of state.groups) {
     const total = state.accounts.filter((a) => a.groupId === group.id).length;
@@ -157,13 +167,13 @@ function renderChips() {
 
   const add = document.createElement('button');
   add.className = 'chip add';
-  add.textContent = '+ กลุ่ม';
-  add.title = 'สร้างกลุ่มใหม่';
+  add.textContent = t('chipAddGroup');
+  add.title = t('chipAddGroup');
   add.addEventListener('click', async () => {
-    const name = prompt('ชื่อกลุ่มใหม่');
-    if (!name) return;
+    const name = await promptDialog({ title: t('promptGroup'), confirmLabel: t('add') });
+    if (name === null || !name.trim()) return;
     const res = await send('createGroup', { name });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     state.filter = `g:${res.data.id}`;
     await render();
   });
@@ -173,7 +183,7 @@ function renderChips() {
     const manage = document.createElement('button');
     manage.className = 'chip';
     manage.textContent = '⚙';
-    manage.title = 'จัดการกลุ่ม';
+    manage.title = t('chipManageGroups');
     manage.addEventListener('click', manageGroups);
     chipsEl.append(manage);
   }
@@ -181,22 +191,24 @@ function renderChips() {
 
 async function manageGroups() {
   for (const group of [...state.groups]) {
-    const action = prompt(
-      `กลุ่ม "${group.name}"\nพิมพ์ชื่อใหม่เพื่อเปลี่ยนชื่อ\nพิมพ์ "ลบ" เพื่อลบกลุ่ม (บัญชีจะไม่ถูกลบ)\nเว้นว่างเพื่อข้าม`,
-      group.name,
-    );
-    if (action === null) return;
-    const trimmed = action.trim();
-    if (!trimmed) continue;
-    if (trimmed === 'ลบ' || trimmed.toLowerCase() === 'delete') {
+    const result = await choiceDialog({
+      title: group.name,
+      message: t('chipManageGroups'),
+      options: [
+        { value: 'skip', label: t('cancel'), variant: 'ghost' },
+        { value: 'rename', label: t('replace'), variant: 'ghost' },
+        { value: 'delete', label: t('delete'), variant: 'danger' },
+      ],
+    });
+    if (result === 'rename') {
+      const name = await promptDialog({ title: t('promptGroup'), value: group.name, confirmLabel: t('replace') });
+      if (name === null || !name.trim() || name === group.name) continue;
+      const res = await send('renameGroup', { id: group.id, name });
+      if (!res.ok) notice(errText(res.error), true);
+    } else if (result === 'delete') {
       const res = await send('deleteGroup', { id: group.id });
-      if (!res.ok) notice(res.error, true);
+      if (!res.ok) notice(errText(res.error), true);
       if (state.filter === `g:${group.id}`) state.filter = 'all';
-      continue;
-    }
-    if (trimmed !== group.name) {
-      const res = await send('renameGroup', { id: group.id, name: trimmed });
-      if (!res.ok) notice(res.error, true);
     }
   }
   await render();
@@ -233,12 +245,19 @@ function cardFor(account) {
 
   const isActive = account.id === (state.liveId ?? state.activeId);
   node.classList.toggle('active', isActive);
-  node.querySelector('.badge').hidden = !isActive;
-  node.querySelector('.expired').hidden = account.status !== 'expired';
+
+  const badge = node.querySelector('.badge');
+  badge.textContent = t('badgeActive');
+  badge.hidden = !isActive;
+
+  const expired = node.querySelector('.expired');
+  expired.textContent = t('badgeExpired');
+  expired.hidden = account.status !== 'expired';
   node.classList.toggle('expired-card', account.status === 'expired');
 
   const pick = node.querySelector('.pick');
   pick.hidden = !state.selecting;
+  pick.setAttribute('aria-label', t('selectMode'));
   node.classList.toggle('selecting', state.selecting);
   pick.checked = state.selected.has(account.id);
   node.classList.toggle('picked', pick.checked);
@@ -250,9 +269,10 @@ function cardFor(account) {
   });
 
   const groupSelect = node.querySelector('.group');
+  groupSelect.title = t('titleGroup');
   const none = document.createElement('option');
   none.value = '';
-  none.textContent = '— ไม่มีกลุ่ม —';
+  none.textContent = t('groupNone');
   groupSelect.append(none);
   for (const group of state.groups) {
     const option = document.createElement('option');
@@ -263,67 +283,89 @@ function cardFor(account) {
   groupSelect.value = account.groupId ?? '';
   groupSelect.addEventListener('change', async () => {
     const res = await send('assignGroup', { ids: [account.id], groupId: groupSelect.value || null });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     await render();
   });
 
   const fav = node.querySelector('.fav');
+  fav.title = t('titleFav');
   fav.classList.toggle('on', account.favorite);
   fav.textContent = account.favorite ? '★' : '☆';
   fav.addEventListener('click', async () => {
     const res = await send('favorite', { id: account.id });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     await render();
   });
 
-  node.querySelector('.swap').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    setBusy(button, true, '…');
+  const swap = node.querySelector('.swap');
+  swap.title = t('titleSwap');
+  swap.addEventListener('click', async () => {
+    setBusy(swap, true, '…');
     const res = await send('switch', { id: account.id });
-    setBusy(button, false, '⇄');
-    if (!res.ok) return notice(res.error, true);
-    notice(`สลับเป็น ${res.data.account.displayName} แล้ว · โหลด ${res.data.reloaded} แท็บ`);
+    setBusy(swap, false, '⇄');
+    if (!res.ok) return notice(errText(res.error), true);
+    notice(t('noticeSwitched', res.data.account.displayName, res.data.reloaded));
     await render();
   });
 
-  node.querySelector('.copy').addEventListener('click', async () => {
+  const copy = node.querySelector('.copy');
+  copy.title = t('titleCopy');
+  copy.addEventListener('click', async () => {
     const res = await send('copy', { id: account.id });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     try {
       await navigator.clipboard.writeText(res.data);
-      notice('คัดลอกคุกกี้แล้ว');
+      notice(t('noticeCopied'));
     } catch {
-      notice('คัดลอกไม่สำเร็จ (คลิกที่ป๊อปอัปก่อน)', true);
+      notice(t('noticeCopyFailed'), true);
     }
   });
 
-  node.querySelector('.profile').addEventListener('click', async () => {
+  const profile = node.querySelector('.profile');
+  profile.title = t('titleProfile');
+  profile.addEventListener('click', async () => {
     const res = await send('openProfile', { id: account.id });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
   });
 
-  node.querySelector('.del').addEventListener('click', async () => {
-    if (!confirm(`ลบบัญชี ${account.displayName} ออกจาก Box Swap?`)) return;
+  const del = node.querySelector('.del');
+  del.title = t('titleDelete');
+  del.addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: t('titleDelete'),
+      message: t('confirmDelete', account.displayName),
+      confirmLabel: t('delete'),
+      danger: true,
+    });
+    if (!ok) return;
     const res = await send('remove', { id: account.id });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     state.selected.delete(account.id);
-    notice('ลบบัญชีแล้ว');
+    notice(t('noticeDeleted'));
     await render();
   });
 
   node.querySelector('.display').addEventListener('dblclick', async () => {
-    const next = prompt('ตั้งชื่อเล่นใหม่', account.displayName);
+    const next = await promptDialog({
+      title: t('promptRename'),
+      value: account.displayName,
+      confirmLabel: t('replace'),
+    });
     if (next === null) return;
     const res = await send('rename', { id: account.id, displayName: next });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     await render();
   });
 
   node.querySelector('.uid').addEventListener('dblclick', async () => {
-    const next = prompt('โน้ตสั้น ๆ เกี่ยวกับบัญชีนี้', account.note || '');
+    const next = await promptDialog({
+      title: t('promptNote'),
+      value: account.note || '',
+      confirmLabel: t('replace'),
+    });
     if (next === null) return;
     const res = await send('note', { id: account.id, note: next });
-    if (!res.ok) return notice(res.error, true);
+    if (!res.ok) return notice(errText(res.error), true);
     await render();
   });
 
@@ -335,7 +377,7 @@ function cardFor(account) {
 function updateBulk() {
   bulkBar.hidden = !state.selecting;
   footEl.hidden = state.selecting;
-  bulkCount.textContent = `เลือก ${state.selected.size} บัญชี`;
+  bulkCount.textContent = t('bulkSelected', state.selected.size);
   bulkDelete.disabled = state.selected.size === 0;
   bulkGroup.disabled = state.selected.size === 0;
 
@@ -343,7 +385,7 @@ function updateBulk() {
   bulkGroup.replaceChildren();
   const none = document.createElement('option');
   none.value = '';
-  none.textContent = 'ย้ายไปกลุ่ม…';
+  none.textContent = t('bulkMove');
   bulkGroup.append(none);
   for (const group of state.groups) {
     const option = document.createElement('option');
@@ -356,7 +398,7 @@ function updateBulk() {
 
 async function render(withDetect = true) {
   const res = await send('list');
-  if (!res.ok) return notice(res.error, true);
+  if (!res.ok) return notice(errText(res.error), true);
 
   state.accounts = res.data.accounts;
   state.groups = res.data.groups;
@@ -372,15 +414,15 @@ async function render(withDetect = true) {
   listEl.replaceChildren();
   for (const account of visible) listEl.append(cardFor(account));
 
-  countEl.textContent = `${state.accounts.length} บัญชี`;
+  countEl.textContent = t('count', state.accounts.length);
   emptyEl.hidden = visible.length > 0;
   listEl.hidden = visible.length === 0;
-  emptyEl.querySelector('.empty-title').textContent = state.accounts.length
-    ? 'ไม่พบบัญชีที่ตรงเงื่อนไข'
-    : 'ยังไม่มีบัญชี';
-  emptyEl.querySelector('.empty-sub').textContent = state.accounts.length
-    ? 'ลองล้างคำค้นหาหรือเปลี่ยนตัวกรอง'
-    : 'ล็อกอิน Roblox ในแท็บนี้แล้วกดปุ่มด้านล่าง หรือวางคุกกี้เอง';
+  emptyEl.querySelector('.empty-title').textContent = t(
+    state.accounts.length ? 'emptyFilterTitle' : 'emptyTitle',
+  );
+  emptyEl.querySelector('.empty-sub').textContent = t(
+    state.accounts.length ? 'emptyFilterSub' : 'emptySub',
+  );
 
   renderChips();
   updateBulk();
@@ -396,8 +438,8 @@ function applyProgress(progress) {
   const percent = progress.total ? (progress.done / progress.total) * 100 : 0;
   progressFill.style.width = `${percent}%`;
   progressText.textContent = progress.running
-    ? `กำลังตรวจสอบ ${progress.done}/${progress.total} · ดี ${progress.ok} · เสีย ${progress.bad}`
-    : `ตรวจสอบเสร็จ: ใช้ได้ ${progress.ok} · หมดอายุ ${progress.bad}`;
+    ? t('progressChecking', progress.done, progress.total, progress.ok, progress.bad)
+    : t('progressDone', progress.ok, progress.bad);
   if (!progress.running) {
     setTimeout(() => {
       if (!progressEl.dataset.busy) progressEl.hidden = true;
@@ -408,23 +450,23 @@ function applyProgress(progress) {
 /* --------------------------------- actions -------------------------------- */
 
 addCurrentBtn.addEventListener('click', async () => {
-  setBusy(addCurrentBtn, true, 'กำลังเพิ่ม…');
+  setBusy(addCurrentBtn, true, t('addCurrentBusy'));
   const res = await send('addCurrent');
-  setBusy(addCurrentBtn, false, '+ เพิ่มบัญชีที่ใช้อยู่');
-  if (!res.ok) return notice(res.error, true);
-  notice(res.data.created ? 'เพิ่มบัญชีแล้ว' : 'อัปเดตคุกกี้ของบัญชีนี้แล้ว');
+  setBusy(addCurrentBtn, false, t('addCurrent'));
+  if (!res.ok) return notice(errText(res.error), true);
+  notice(t(res.data.created ? 'noticeAdded' : 'noticeUpdated'));
   await render();
 });
 
 addCookieBtn.addEventListener('click', async () => {
   const raw = cookieInput.value.trim();
-  if (!raw) return notice('วางค่า .ROBLOSECURITY ก่อน', true);
+  if (!raw) return notice(t('errPasteFirst'), true);
   setBusy(addCookieBtn, true, '…');
   const res = await send('addCookie', { cookie: raw });
-  setBusy(addCookieBtn, false, '+ เพิ่ม');
-  if (!res.ok) return notice(res.error, true);
+  setBusy(addCookieBtn, false, t('add'));
+  if (!res.ok) return notice(errText(res.error), true);
   cookieInput.value = '';
-  notice(res.data.created ? 'เพิ่มบัญชีแล้ว' : 'อัปเดตคุกกี้ของบัญชีนี้แล้ว');
+  notice(t(res.data.created ? 'noticeAdded' : 'noticeUpdated'));
   await render();
 });
 
@@ -434,36 +476,42 @@ cookieInput.addEventListener('keydown', (event) => {
 
 refreshBtn.addEventListener('click', async () => {
   const res = await send('refresh');
-  if (!res.ok) return notice(res.error, true);
-  notice(`โหลด ${res.data} แท็บใหม่แล้ว`);
+  if (!res.ok) return notice(errText(res.error), true);
+  notice(t('noticeReloaded', res.data));
 });
 
-privacyBtn.addEventListener('click', () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('privacy.html') });
+settingsBtn.addEventListener('click', () => {
+  chrome.runtime.openOptionsPage();
 });
 
 selectModeBtn.addEventListener('click', () => {
   state.selecting = !state.selecting;
   if (!state.selecting) state.selected.clear();
   selectModeBtn.classList.toggle('on', state.selecting);
-  render();
+  render(false);
 });
 
 bulkClear.addEventListener('click', () => {
   state.selected.clear();
   state.selecting = false;
   selectModeBtn.classList.remove('on');
-  render();
+  render(false);
 });
 
 bulkDelete.addEventListener('click', async () => {
   const ids = [...state.selected];
   if (!ids.length) return;
-  if (!confirm(`ลบ ${ids.length} บัญชีที่เลือก?`)) return;
+  const ok = await confirmDialog({
+    title: t('delete'),
+    message: t('confirmDeleteMany', ids.length),
+    confirmLabel: t('delete'),
+    danger: true,
+  });
+  if (!ok) return;
   const res = await send('removeMany', { ids });
-  if (!res.ok) return notice(res.error, true);
+  if (!res.ok) return notice(errText(res.error), true);
   state.selected.clear();
-  notice(`ลบแล้ว ${ids.length} บัญชี`);
+  notice(t('noticeDeletedMany', ids.length));
   await render();
 });
 
@@ -471,8 +519,8 @@ bulkGroup.addEventListener('change', async () => {
   const ids = [...state.selected];
   if (!ids.length) return;
   const res = await send('assignGroup', { ids, groupId: bulkGroup.value || null });
-  if (!res.ok) return notice(res.error, true);
-  notice(`ย้าย ${ids.length} บัญชีแล้ว`);
+  if (!res.ok) return notice(errText(res.error), true);
+  notice(t('noticeMoved', ids.length));
   await render();
 });
 
@@ -482,30 +530,30 @@ checkAllBtn.addEventListener('click', async () => {
   progressEl.dataset.busy = '1';
   progressEl.hidden = false;
   progressFill.style.width = '0%';
-  progressText.textContent = 'กำลังเริ่มตรวจสอบ…';
+  progressText.textContent = t('progressStart');
   const res = await send('checkAll');
   state.busy = false;
   delete progressEl.dataset.busy;
   if (!res.ok) {
     progressEl.hidden = true;
-    return notice(res.error, true);
+    return notice(errText(res.error), true);
   }
-  notice(`ตรวจสอบเสร็จ: ใช้ได้ ${res.data.ok} · หมดอายุ ${res.data.bad}`);
+  notice(t('noticeChecked', res.data.ok, res.data.bad));
   await render();
 });
 
 exportBtn.addEventListener('click', async () => {
   const res = await send('export');
-  if (!res.ok) return notice(res.error, true);
+  if (!res.ok) return notice(errText(res.error), true);
   const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const stamp = new Date().toISOString().slice(0, 10);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `box-swap-${stamp}.json`;
+  anchor.download = `roxswap-${stamp}.json`;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  notice('สำรองข้อมูลแล้ว — เก็บไฟล์ไว้ให้ดี');
+  notice(t('noticeExported'));
 });
 
 importBtn.addEventListener('click', () => importFile.click());
@@ -515,18 +563,29 @@ importFile.addEventListener('change', async () => {
   if (!file) return;
   const text = await file.text();
   importFile.value = '';
-  const replace = confirm(
-    'กด OK = แทนที่รายการทั้งหมด\nกด Cancel = รวมเข้ากับรายการเดิม',
-  );
-  const res = await send('import', { payload: text, mode: replace ? 'replace' : 'merge' });
-  if (!res.ok) return notice(res.error, true);
-  notice(`กู้คืนแล้ว: เพิ่ม ${res.data.added} · อัปเดต ${res.data.updated}`);
+
+  const mode = await choiceDialog({
+    title: t('import'),
+    message: t('confirmImportReplace'),
+    options: [
+      { value: null, label: t('cancel'), variant: 'ghost' },
+      { value: 'merge', label: t('merge'), variant: 'ghost' },
+      { value: 'replace', label: t('replace'), variant: 'primary' },
+    ],
+  });
+  if (!mode) return;
+
+  const res = await send('import', { payload: text, mode });
+  if (!res.ok) return notice(errText(res.error), true);
+  notice(t('noticeImported', res.data.added, res.data.updated));
   await render();
 });
 
 /* -------------------------------- keyboard -------------------------------- */
 
 document.addEventListener('keydown', (event) => {
+  if (document.getElementById('dialogHost')?.childElementCount) return;
+
   const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
 
   if (event.key === '/' && !typing) {
@@ -540,11 +599,11 @@ document.addEventListener('keydown', (event) => {
       state.selecting = false;
       state.selected.clear();
       selectModeBtn.classList.remove('on');
-      render();
+      render(false);
     } else if (state.query) {
       state.query = '';
       searchEl.value = '';
-      render();
+      render(false);
     }
     return;
   }
@@ -590,9 +649,16 @@ sortEl.addEventListener('change', () => {
   render(false);
 });
 
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes.checkProgress) return;
-  applyProgress(changes.checkProgress.newValue);
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'local') return;
+  if (changes.checkProgress) applyProgress(changes.checkProgress.newValue);
+  if (changes.lang) {
+    await init();
+    apply();
+    await render(false);
+  }
 });
 
-render();
+await init();
+apply();
+await render();

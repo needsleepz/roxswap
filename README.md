@@ -1,85 +1,167 @@
-# Box Swap — Roblox Account Switcher
+# RoxSwap — Roblox Account Switcher for Chrome
 
-สลับบัญชี Roblox ได้ไม่จำกัด เก็บทุกอย่างไว้ในเครื่อง **ไม่มีเซิร์ฟเวอร์ ไม่มี analytics ไม่มี remote code**
+**Switch between unlimited Roblox accounts in one click. No server, no sign-up, no telemetry — every cookie stays on your own device.**
 
-![หน้าจอ Box Swap](docs/preview.png)
+[![License: MIT](https://img.shields.io/badge/license-MIT-7c3aed.svg)](LICENSE)
+[![Platform: Chrome MV3](https://img.shields.io/badge/platform-Chrome%20MV3-2f6bff.svg)](#requirements)
+[![Privacy: 100% local](https://img.shields.io/badge/privacy-100%25%20local-3ddc97.svg)](#privacy)
+[![Languages: 5](https://img.shields.io/badge/languages-5-ff7ac8.svg)](#languages)
+[![Free forever](https://img.shields.io/badge/price-free%20forever-ffc94a.svg)](#free-and-non-commercial)
 
-## ติดตั้ง (โหลดแบบ unpacked)
+![RoxSwap popup](docs/preview.png)
 
-1. เปิด `chrome://extensions`
-2. เปิด **Developer mode** (มุมขวาบน)
-3. กด **Load unpacked** แล้วเลือกโฟลเดอร์นี้
-4. ปักหมุดไอคอน Box Swap ไว้บนแถบเครื่องมือ
+RoxSwap is an open-source alternative to hosted Roblox account switchers. It keeps a
+local snapshot of each account's cookies, swaps them in and out of your browser, and
+verifies who you actually are before saving anything. There is no backend to trust,
+because there is no backend at all.
 
-## ใช้งาน
+---
 
-- **เพิ่มบัญชี**: ล็อกอิน Roblox ในแท็บปกติ → เปิดป๊อปอัป → กด **+ เพิ่มบัญชีที่ใช้อยู่**
-- **เพิ่มด้วยคุกกี้**: วางค่า `.ROBLOSECURITY` (หรือสตริงคุกกี้เต็ม) แล้วกด **+ เพิ่ม**
-- **สลับบัญชี**: กดปุ่ม **⇄** บนการ์ด — ระบบจะล้างคุกกี้เดิม ใส่คุกกี้ของบัญชีนั้น ยืนยันตัวตน แล้วโหลดแท็บ Roblox ที่เปิดอยู่ใหม่
-- **ปักหมุด**: กด **☆** ให้บัญชีที่ใช้บ่อยอยู่บนสุด
-- **เปลี่ยนชื่อที่แสดง**: ดับเบิลคลิกที่ชื่อ
-- **โน้ตประจำบัญชี**: ดับเบิลคลิกที่บรรทัด `ID …`
-- **คัดลอกคุกกี้**: กด **⧉** (ได้สตริง `name=value; ...` พร้อมใช้)
-- **เปิดโปรไฟล์**: กด **↗**
+## Features
 
-### ฟีเจอร์จัดการ
-
-| ฟีเจอร์ | วิธีใช้ |
+| | |
 | --- | --- |
-| จัดกลุ่มบัญชี | กด **+ กลุ่ม** เพื่อสร้าง แล้วเลือกกลุ่มจากชิปหรือดรอปดาวน์บนการ์ด |
-| แก้ชื่อ/ลบกลุ่ม | กดชิป **⚙** |
-| กรองด้วยกลุ่ม / ปักหมุด / ที่หมดอายุ | กดชิปกรองใต้ช่องค้นหา |
-| ค้นหา | พิมพ์ในช่องค้นหา (ค้นได้ทั้งชื่อ, @user, ID, โน้ต) หรือกด `/` |
-| เรียงลำดับ | เมนูมุมขวาของช่องค้นหา |
-| เลือกหลายบัญชี | กด **☑** แล้วเลือก — ย้ายกลุ่มหรือลบทีเดียวได้ |
-| ตรวจสุขภาพคุกกี้ทั้งหมด | ปุ่ม **ตรวจสอบทั้งหมด** (สลับไปทีละบัญชีแล้วคืนเซสชันเดิมให้) |
-| สำรอง / กู้คืน | ปุ่ม **สำรองข้อมูล** / **กู้คืน** (ไฟล์ JSON เก็บในเครื่องคุณ) |
-| สลับเร็วด้วยคีย์บอร์ด | กดเลข `1`–`9` หรือเลื่อนด้วยลูกศรแล้ว `Enter` |
+| **Unlimited accounts** | No cap, no "pro" tier, no account limit to unlock |
+| **One-click switching** | Replaces the whole Roblox cookie set, then reloads your open Roblox tabs |
+| **Real identity check** | Confirms the session against `users.roblox.com` instead of trusting a typed name |
+| **Groups** | Organise accounts into named, colour-coded groups and filter by them |
+| **Search & sort** | Search by name, `@username`, user ID or note; sort by recency, name, group or status |
+| **Pins & notes** | Pin favourites to the top, keep a private note per account |
+| **Bulk actions** | Select many accounts to move them to a group or delete them at once |
+| **Session health check** | Verifies every saved cookie, marks dead ones as expired, restores your session afterwards |
+| **Backup & restore** | Export/import a JSON file you own |
+| **Cookie paste** | Add an account from a `.ROBLOSECURITY` value without logging in |
+| **Keyboard first** | `/` to search, `1`–`9` to switch, arrow keys + `Enter` |
+| **5 languages** | English, ไทย, 简体中文, Español, Português (Brasil) |
 
-## ทำไมต้องสลับคุกกี้ทั้งชุด ไม่ใช่แค่ `.ROBLOSECURITY`
+## Privacy
 
-Roblox ผูก CSRF token และคุกกี้เซสชันอื่นไว้กับรอบการล็อกอิน ถ้าเปลี่ยนแค่ `.ROBLOSECURITY`
-หน้าเว็บจะยังถือ token เก่าและพาไปหน้า error/หลุดเซสชัน Box Swap จึงเก็บและคืนค่าคุกกี้ทั้งหมดของ `roblox.com`
+RoxSwap is built so you can audit it in a few minutes.
 
-## ความเป็นส่วนตัว
+- **No backend.** No project domain, no API key, no analytics, no ads.
+- **No remote code.** Plain JS/CSS/HTML, nothing compiled or obfuscated, no CDN.
+- **Local storage only.** `chrome.storage.local` (+ `unlimitedStorage`), never `storage.sync`.
+- **Narrow permissions.** `cookies`, `storage`, `tabs` and host access to `*.roblox.com` only.
+- **No content script.** Nothing is injected into Roblox pages.
 
-อ่านฉบับเต็มได้ในหน้า `privacy.html` (ปุ่ม 🔒 บนหัวป๊อปอัป) สรุป:
+The only network destinations are `users.roblox.com`, `thumbnails.roblox.com` and
+`www.roblox.com` — all Roblox's own. Full details and a self-audit guide live in the
+in-extension privacy page (`privacy.html`) and in [SECURITY.md](SECURITY.md).
 
-- เก็บเฉพาะคุกกี้ Roblox + ข้อมูลโปรไฟล์สาธารณะ ลง `chrome.storage.local`
-- ต่อเน็ตแค่ `users.roblox.com`, `thumbnails.roblox.com`, `www.roblox.com`
-- ไม่มี `<all_urls>`, ไม่มี content script, ไม่มีสิทธิ์ `scripting`
-- ไฟล์สำรอง JSON มีคุกกี้อยู่ข้างใน — เก็บให้ดีเหมือนรหัสผ่าน
+## Requirements
 
-## ข้อจำกัดที่ควรรู้
+- Chrome, Edge or Brave **116+** (Manifest V3)
+- A normal browser profile — no developer account needed
 
-- คุกกี้ที่บันทึกไว้ใช้ล็อกอินได้เท่ารหัสผ่าน — ระวังเครื่องที่ใช้ร่วมกัน
-- ถ้า Roblox ออกคุกกี้ใหม่หลังเปลี่ยนรหัสผ่าน ให้กดเพิ่มบัญชีนั้นซ้ำเพื่ออัปเดต
-- ใช้ได้กับ Chrome/Edge/Brave เวอร์ชัน 116 ขึ้นไป (MV3)
+## Install (unpacked)
 
-## โครงสร้างไฟล์
+1. Open `chrome://extensions`
+2. Turn on **Developer mode**
+3. Click **Load unpacked** and pick this folder
+4. Pin the RoxSwap icon to the toolbar
 
-```
-manifest.json      คำประกาศส่วนขยาย (สิทธิ์แคบสุด)
-background.js      service worker: snapshot/restore คุกกี้, ยืนยันตัวตน, จัดการรายการ/กลุ่ม
-popup.html/css/js  หน้าจอรายการบัญชี
-privacy.html       เอกสารความโปร่งใส
-SECURITY.md        นโยบายความปลอดภัยและรายการปลายทางเครือข่าย
-icons/             ไอคอน
-docs/              ภาพประกอบ README
-```
+## Usage
 
-## การเขียนโค้ด
+1. Log in to the Roblox account you want to store, then open the popup and press
+   **+ Add current account** (or paste a `.ROBLOSECURITY` value).
+2. Press **⇄** on any card to switch. RoxSwap clears the old cookies, writes the saved
+   ones, verifies the session and reloads your Roblox tabs.
+3. Double-click a name to rename it, double-click the `ID …` line to add a note.
+4. Press **⚙** for language and local-data settings.
 
-- ไม่มี build step ไม่มี dependency — เปิดโฟลเดอร์แล้วโหลดได้ทันที
-- ไม่มี framework, ไม่มี bundler, ไม่มี minify
-- ข้อความใน UI เป็นภาษาไทย ตัวแปร/ฟังก์ชันเป็นภาษาอังกฤษ
+### Why the whole cookie set, not just `.ROBLOSECURITY`
 
-## เครดิต
+Roblox ties a CSRF token and other session cookies to each login round. Swapping only
+`.ROBLOSECURITY` leaves the page holding a stale token and drops you into an error
+state. RoxSwap therefore snapshots and restores every `roblox.com` cookie.
 
-โค้ดทั้งหมดในโปรเจ็คนี้เขียนขึ้นใหม่เอง ไม่ได้คัดลอกมาจากส่วนขยายอื่น
-แนวคิด "สลับบัญชี Roblox" เป็นไอเดียทั่วไปของหมวดนี้ และโครงสร้างไฟล์/ชื่อฟังก์ชัน/สไตล์โค้ดเป็นของโปรเจ็คนี้เอง
+## Languages
 
-## สัญญาอนุญาต
+The UI ships in English, Thai, Simplified Chinese, Spanish and Brazilian Portuguese.
+The language follows your browser by default and can be overridden in settings.
+Adding a locale is one folder under `_locales/` — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## FAQ
+
+**Is RoxSwap safe?**
+The code is small, unminified and fully local. Read `background.js` — there are exactly
+two `fetch` call sites and both point at Roblox. You can also watch the service worker's
+Network tab while using it.
+
+**Does it upload my cookies anywhere?**
+No. Only if you press *Copy cookie* or *Back up* does data leave the browser, and only
+to where you send it.
+
+**Can I use it on several accounts at once?**
+Cookies are per browser profile, so one profile shows one Roblox session at a time.
+Use separate Chrome profiles if you need two sessions side by side.
+
+**What happens if a cookie expires?**
+The account is marked *expired* after a failed switch or health check. Log in again and
+press *Add current account* to refresh it.
+
+**Does it work in Firefox?**
+Not yet — the code targets Manifest V3 `chrome.*` APIs. A WebExtension port is welcome.
+
+**Does it touch Robux, trades or purchases?**
+No. It only moves cookies; Roblox itself handles everything else.
+
+## Limitations
+
+- A saved cookie is as powerful as a password — treat your browser profile accordingly.
+- Backup JSON files contain live cookies.
+- Roblox can change cookies or endpoints at any time; compatibility is not guaranteed.
+- The health check briefly switches accounts and restores your session at the end.
+
+## Free and non-commercial
+
+RoxSwap is free forever: no ads, no paid tier, no sponsored build, no account resale.
+It is an unofficial fan project — **not affiliated with, endorsed by or sponsored by
+Roblox Corporation**. Roblox and the Roblox logo are trademarks of Roblox Corporation.
+See [NOTICE.md](NOTICE.md) for the full disclaimer.
+
+## Contributing
+
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
+and keep the no-backend, no-dependency rule intact.
+
+## License
 
 [MIT](LICENSE) © 2026 NeedSleep.Inc
 
+---
+
+## ภาษาไทย
+
+**สลับบัญชี Roblox ได้ไม่จำกัด ในคลิกเดียว ไม่มีเซิร์ฟเวอร์ ไม่ต้องสมัคร ไม่มี telemetry — คุกกี้ทุกใบอยู่บนเครื่องคุณ**
+
+RoxSwap เป็นทางเลือกโอเพนซอร์สสำหรับคนที่ไม่อยากฝากคุกกี้ไว้กับเว็บคนอื่น
+เก็บ snapshot คุกกี้ของแต่ละบัญชีไว้ในเครื่อง สลับเข้าออกให้เอง และยืนยันตัวตนกับ Roblox จริงก่อนบันทึกทุกครั้ง
+
+### ติดตั้ง
+
+1. เปิด `chrome://extensions` → เปิด **Developer mode**
+2. กด **Load unpacked** แล้วเลือกโฟลเดอร์นี้
+3. ปักหมุดไอคอน RoxSwap
+
+### ใช้งาน
+
+- ล็อกอินบัญชีที่ต้องการ → เปิดป๊อปอัป → **+ เพิ่มบัญชีที่ใช้อยู่** (หรือวาง `.ROBLOSECURITY`)
+- กด **⇄** เพื่อสลับ — ระบบล้างคุกกี้เดิม ใส่ชุดใหม่ ยืนยันตัวตน แล้วโหลดแท็บใหม่ให้
+- ดับเบิลคลิกชื่อเพื่อเปลี่ยนชื่อ, ดับเบิลคลิกบรรทัด `ID …` เพื่อใส่โน้ต
+- กด **⚙** เพื่อเปลี่ยนภาษาและจัดการข้อมูลในเครื่อง
+
+### ความเป็นส่วนตัว
+
+เก็บเฉพาะคุกกี้ Roblox + ข้อมูลโปรไฟล์สาธารณะ ลง `chrome.storage.local`
+ต่อเน็ตแค่ `users.roblox.com`, `thumbnails.roblox.com`, `www.roblox.com`
+ไม่มี `<all_urls>` ไม่มี content script ไม่มีสิทธิ์ `scripting` — รายละเอียดเต็มอยู่ในหน้า `privacy.html` ในตัวส่วนขยาย
+
+### ข้อจำกัด
+
+คุกกี้ที่บันทึกไว้ใช้ล็อกอินได้เท่ารหัสผ่าน, ไฟล์สำรอง JSON มีคุกกี้อยู่ข้างใน,
+และ Roblox เปลี่ยนคุกกี้/endpoint ได้ทุกเมื่อ
+
+### สัญญาอนุญาต
+
+[MIT](LICENSE) © 2026 NeedSleep.Inc — โปรเจ็คแฟนเมด ไม่เกี่ยวข้องกับ Roblox Corporation

@@ -1,5 +1,5 @@
 /**
- * Box Swap — service worker
+ * RoxSwap — service worker
  *
  * หลักการ:
  *  - ข้อมูลทุกอย่างอยู่ใน chrome.storage.local เท่านั้น
@@ -49,6 +49,14 @@ async function setActiveId(id) {
 
 function newId() {
   return crypto.randomUUID();
+}
+
+/** error ที่พกรหัสข้อความไว้ให้ popup แปลเอง */
+function fail(code, ...subs) {
+  const error = new Error(code);
+  error.code = code;
+  error.subs = subs;
+  return error;
 }
 
 /* --------------------------------- cookies -------------------------------- */
@@ -225,11 +233,11 @@ async function upsertAccount(identity, cookies) {
 async function addCurrentAccount() {
   const identity = await fetchIdentity();
   if (!identity) {
-    throw new Error('ยังไม่ได้ล็อกอิน Roblox ในเบราว์เซอร์นี้');
+    throw fail('errNotLoggedIn');
   }
   const cookies = await snapshotCookies();
   if (!cookies.some((c) => c.name === '.ROBLOSECURITY')) {
-    throw new Error('ไม่พบคุกกี้ .ROBLOSECURITY');
+    throw fail('errNoSecurityCookie');
   }
   const { account, created } = await upsertAccount(identity, cookies);
   await setActiveId(account.id);
@@ -238,7 +246,7 @@ async function addCurrentAccount() {
 
 function parseCookieString(raw) {
   const text = String(raw || '').trim();
-  if (!text) throw new Error('วางค่า ROBLOSECURITY ก่อน');
+  if (!text) throw fail('errPasteFirst');
 
   const pairs = [];
   if (text.includes('=')) {
@@ -254,8 +262,8 @@ function parseCookieString(raw) {
   }
 
   const security = pairs.find(([name]) => name === '.ROBLOSECURITY');
-  if (!security) throw new Error('ไม่พบ .ROBLOSECURITY ในข้อความ');
-  if (security[1].length < 100) throw new Error('ค่า .ROBLOSECURITY สั้นเกินไป');
+  if (!security) throw fail('errNoSecurity');
+  if (security[1].length < 100) throw fail('errTooShort');
   return pairs;
 }
 
@@ -289,11 +297,9 @@ async function addAccountFromCookie(raw) {
       const back = accounts.find((a) => a.userId === previousIdentity.userId);
       if (back) await setActiveId(back.id);
     }
-    throw new Error(
-      failures.length
-        ? `คุกกี้ใช้ไม่ได้ (${failures.length} รายการถูกปฏิเสธ)`
-        : 'คุกกี้ใช้ไม่ได้หรือหมดอายุ',
-    );
+    throw failures.length
+      ? fail('errCookieRejected', failures.length)
+      : fail('errCookieInvalid');
   }
 
   const cookies = await snapshotCookies();
@@ -305,8 +311,8 @@ async function addAccountFromCookie(raw) {
 async function switchAccount(id) {
   const accounts = await getAccounts();
   const target = accounts.find((a) => a.id === id);
-  if (!target) throw new Error('ไม่พบบัญชีนี้');
-  if (!target.cookies?.length) throw new Error('บัญชีนี้ไม่มีคุกกี้บันทึกไว้');
+  if (!target) throw fail('errNoAccount');
+  if (!target.cookies?.length) throw fail('errNoCookies');
 
   await clearRobloxCookies();
   const failures = await restoreCookies(target.cookies);
@@ -316,11 +322,9 @@ async function switchAccount(id) {
     target.status = 'expired';
     target.lastChecked = Date.now();
     await saveAccounts(accounts);
-    throw new Error(
-      failures.length
-        ? `สลับไม่สำเร็จ: คุกกี้ ${failures.length} รายการถูกปฏิเสธ`
-        : 'สลับไม่สำเร็จ: เซสชันหมดอายุ กรุณาเพิ่มบัญชีนี้ใหม่',
-    );
+    throw failures.length
+      ? fail('errSwitchRejected', failures.length)
+      : fail('errSwitchExpired');
   }
 
   target.username = identity.username;
@@ -362,7 +366,7 @@ async function deleteMany(ids) {
 async function toggleFavorite(id) {
   const accounts = await getAccounts();
   const account = accounts.find((a) => a.id === id);
-  if (!account) throw new Error('ไม่พบบัญชีนี้');
+  if (!account) throw fail('errNoAccount');
   account.favorite = !account.favorite;
   await saveAccounts(accounts);
   return account;
@@ -371,7 +375,7 @@ async function toggleFavorite(id) {
 async function renameAccount(id, displayName) {
   const accounts = await getAccounts();
   const account = accounts.find((a) => a.id === id);
-  if (!account) throw new Error('ไม่พบบัญชีนี้');
+  if (!account) throw fail('errNoAccount');
   account.displayName = String(displayName || '').trim() || account.username;
   await saveAccounts(accounts);
   return account;
@@ -380,7 +384,7 @@ async function renameAccount(id, displayName) {
 async function setNote(id, note) {
   const accounts = await getAccounts();
   const account = accounts.find((a) => a.id === id);
-  if (!account) throw new Error('ไม่พบบัญชีนี้');
+  if (!account) throw fail('errNoAccount');
   account.note = String(note || '').slice(0, 160);
   await saveAccounts(accounts);
   return account;
@@ -390,10 +394,10 @@ async function setNote(id, note) {
 
 async function createGroup(name, color) {
   const label = String(name || '').trim().slice(0, 32);
-  if (!label) throw new Error('ตั้งชื่อกลุ่มก่อน');
+  if (!label) throw fail('errGroupName');
   const groups = await getGroups();
   if (groups.some((g) => g.name.toLowerCase() === label.toLowerCase())) {
-    throw new Error('มีกลุ่มชื่อนี้อยู่แล้ว');
+    throw fail('errGroupExists');
   }
   const group = {
     id: newId(),
@@ -408,10 +412,10 @@ async function createGroup(name, color) {
 
 async function renameGroup(id, name) {
   const label = String(name || '').trim().slice(0, 32);
-  if (!label) throw new Error('ตั้งชื่อกลุ่มก่อน');
+  if (!label) throw fail('errGroupName');
   const groups = await getGroups();
   const group = groups.find((g) => g.id === id);
-  if (!group) throw new Error('ไม่พบกลุ่มนี้');
+  if (!group) throw fail('errNoGroup');
   group.name = label;
   await saveGroups(groups);
   return group;
@@ -500,7 +504,7 @@ async function exportData() {
   const accounts = await getAccounts();
   const groups = await getGroups();
   return {
-    app: 'box-swap',
+    app: 'roxswap',
     version: 1,
     exportedAt: Date.now(),
     groups,
@@ -510,8 +514,8 @@ async function exportData() {
 
 async function importData(payload, mode = 'merge') {
   const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload;
-  if (!parsed || parsed.app !== 'box-swap' || !Array.isArray(parsed.accounts)) {
-    throw new Error('ไฟล์สำรองไม่ถูกต้อง');
+  if (!parsed || parsed.app !== 'roxswap' || !Array.isArray(parsed.accounts)) {
+    throw fail('errBadBackup');
   }
 
   const incomingGroups = Array.isArray(parsed.groups) ? parsed.groups : [];
@@ -591,16 +595,16 @@ function cookieHeader(cookies) {
 async function copyCookie(id) {
   const accounts = await getAccounts();
   const account = accounts.find((a) => a.id === id);
-  if (!account) throw new Error('ไม่พบบัญชีนี้');
+  if (!account) throw fail('errNoAccount');
   const text = cookieHeader(account.cookies);
-  if (!text) throw new Error('บัญชีนี้ไม่มีคุกกี้');
+  if (!text) throw fail('errNoCookies');
   return text;
 }
 
 async function avatarFor(id) {
   const accounts = await getAccounts();
   const account = accounts.find((a) => a.id === id);
-  if (!account) throw new Error('ไม่พบบัญชีนี้');
+  if (!account) throw fail('errNoAccount');
   const url = await fetchAvatar(account.userId);
   if (url && url !== account.avatar) {
     account.avatar = url;
@@ -645,9 +649,14 @@ async function detectCurrent() {
 async function openProfile(id) {
   const accounts = await getAccounts();
   const account = accounts.find((a) => a.id === id);
-  if (!account) throw new Error('ไม่พบบัญชีนี้');
+  if (!account) throw fail('errNoAccount');
   await chrome.tabs.create({ url: `https://www.roblox.com/users/${account.userId}/profile` });
   return account.userId;
+}
+
+async function clearAll() {
+  await chrome.storage.local.remove([STORE_KEY, GROUP_KEY, ACTIVE_KEY, PROGRESS_KEY]);
+  return true;
 }
 
 /* -------------------------------- messaging ------------------------------- */
@@ -674,6 +683,7 @@ const handlers = {
   checkAll: () => checkAll(),
   export: () => exportData(),
   import: (msg) => importData(msg.payload, msg.mode),
+  clearAll: () => clearAll(),
 };
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -682,7 +692,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   Promise.resolve()
     .then(() => handler(message))
     .then((data) => sendResponse({ ok: true, data }))
-    .catch((error) => sendResponse({ ok: false, error: error.message || String(error) }));
+    .catch((error) => {
+      if (error?.code) sendResponse({ ok: false, error: { code: error.code, subs: error.subs ?? [] } });
+      else sendResponse({ ok: false, error: { text: error?.message || String(error) } });
+    });
   return true;
 });
 

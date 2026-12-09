@@ -77,11 +77,11 @@ button {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: var(--accent);
+  background: linear-gradient(135deg, #ff7ac8, #7c3aed);
   color: #fff;
   font-weight: 800;
   font-size: 17px;
-  box-shadow: 0 4px 14px rgba(47, 107, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
 }
 
 .brand-text {

@@ -1,0 +1,69 @@
+import { init, t, apply, setLanguage, getLanguage } from './i18n.js';
+import { confirmDialog } from './dialog.js';
+
+const langSelect = document.getElementById('lang');
+const clearBtn = document.getElementById('clearAll');
+const versionEl = document.getElementById('version');
+const notice = document.createElement('p');
+
+notice.className = 'hint';
+notice.hidden = true;
+
+function flash(text) {
+  notice.textContent = text;
+  notice.hidden = false;
+  setTimeout(() => {
+    notice.hidden = true;
+  }, 2600);
+}
+
+function send(type) {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ type }, (response) => {
+      if (chrome.runtime.lastError) {
+        resolve({ ok: false, error: { text: chrome.runtime.lastError.message } });
+        return;
+      }
+      resolve(response ?? { ok: false, error: { code: 'errUnknown' } });
+    });
+  });
+}
+
+function errText(error) {
+  if (!error) return t('errUnknown');
+  if (error.code) return t(error.code, ...(error.subs ?? []));
+  return error.text || t('errUnknown');
+}
+
+async function boot() {
+  await init();
+  apply();
+  document.title = t('settingsTitle');
+  versionEl.textContent = chrome.runtime.getManifest().version;
+
+  const stored = (await chrome.storage.local.get('lang')).lang;
+  langSelect.value = stored && stored !== 'auto' ? stored : 'auto';
+  document.querySelector('.card').after(notice);
+}
+
+langSelect.addEventListener('change', async () => {
+  await setLanguage(langSelect.value);
+  apply();
+  document.title = t('settingsTitle');
+  langSelect.value = getLanguage();
+});
+
+clearBtn.addEventListener('click', async () => {
+  const ok = await confirmDialog({
+    title: t('dataClear'),
+    message: t('confirmClear'),
+    confirmLabel: t('delete'),
+    danger: true,
+  });
+  if (!ok) return;
+  const res = await send('clearAll');
+  if (!res.ok) return flash(errText(res.error));
+  flash(t('noticeCleared'));
+});
+
+boot();

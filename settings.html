@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>RoxSwap</title>
+    <link rel="stylesheet" href="settings.css" />
+    <link rel="stylesheet" href="dialog.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="head">
+        <span class="logo" aria-hidden="true">R</span>
+        <div>
+          <h1 data-i18n="settingsTitle"></h1>
+          <p class="sub" data-i18n="settingsSub"></p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2 data-i18n="langLabel"></h2>
+        <select id="lang">
+          <option value="auto" data-i18n="langAuto"></option>
+          <option value="en">English</option>
+          <option value="th">ไทย</option>
+          <option value="zh_CN">简体中文</option>
+          <option value="es">Español</option>
+          <option value="pt_BR">Português (Brasil)</option>
+        </select>
+        <p class="hint" data-i18n="langHint"></p>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="dataTitle"></h2>
+        <p class="hint" data-i18n="dataClearHint"></p>
+        <button id="clearAll" class="danger" data-i18n="dataClear"></button>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="aboutTitle"></h2>
+        <p class="hint" data-i18n="aboutBody"></p>
+        <p class="row">
+          <span data-i18n="versionLabel"></span>
+          <code id="version">—</code>
+        </p>
+        <p><a id="privacyLink" href="privacy.html" data-i18n="privacyLink"></a></p>
+      </section>
+
+      <p class="disclaimer" data-i18n="disclaimer"></p>
+    </main>
+
+    <script src="settings.js" type="module"></script>
+  </body>
+</html>

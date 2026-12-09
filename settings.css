@@ -1,0 +1,135 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d0f14;
+  --panel: #161a22;
+  --line: #262c38;
+  --text: #eef1f6;
+  --muted: #8b93a3;
+  --danger: #ff5c6c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 40px 20px 60px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 "Segoe UI", "Noto Sans Thai", system-ui, sans-serif;
+}
+
+.wrap {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff7ac8, #7c3aed);
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card {
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.hint {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+select {
+  width: 100%;
+  max-width: 280px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0b0d12;
+  color: var(--text);
+  font: inherit;
+}
+
+select:focus {
+  outline: none;
+  border-color: #2f6bff;
+}
+
+button.danger {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 92, 108, 0.16);
+  color: #ffb3ba;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.danger:hover {
+  background: rgba(255, 92, 108, 0.28);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+code {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0b0d12;
+  font-size: 12px;
+}
+
+a {
+  color: #8fb4ff;
+}
+
+.disclaimer {
+  margin: 20px 0 0;
+  color: #6d7688;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
