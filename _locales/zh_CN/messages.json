@@ -1,4 +1,11 @@
 {
+  "pNetR4": { "message": "从 Roblox 的 CDN 加载头像图片" },
+
+  "userAt": { "message": "@$1" },
+  "userLabel": { "message": "ID $1" },
+
+  "shortName": { "message": "RoxSwap" },
+  "save": { "message": "保存" },
   "appName": { "message": "RoxSwap — Roblox 账号切换器" },
   "appDesc": { "message": "无限切换 Roblox 账号，所有数据都留在你的设备上。" },
   "count": { "message": "$1 个账号" },

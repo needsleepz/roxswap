@@ -12,7 +12,7 @@
         <div class="brand">
           <img class="logo" src="icons/logo.svg" alt="" />
           <div class="brand-text">
-            <strong>RoxSwap</strong>
+            <h1 class="brand-name">RoxSwap</h1>
             <span id="count" class="count">0</span>
           </div>
         </div>
@@ -24,7 +24,7 @@
       </header>
 
       <div class="toolbar">
-        <input id="search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" />
+        <input id="search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchPlaceholder" />
         <select id="sort" data-i18n-title="sortRecent">
           <option value="recent" data-i18n="sortRecent"></option>
           <option value="name" data-i18n="sortName"></option>
@@ -35,14 +35,14 @@
 
       <div id="chips" class="chips"></div>
 
-      <div id="notice" class="notice" hidden></div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-      <div id="progress" class="progress" hidden>
+      <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
         <div class="progress-fill"></div>
         <span class="progress-text"></span>
       </div>
 
-      <main id="list" class="list" aria-live="polite"></main>
+      <main id="list" class="list"></main>
 
       <div id="empty" class="empty" hidden>
         <p class="empty-title"></p>
@@ -51,7 +51,7 @@
 
       <div id="bulkBar" class="bulk" hidden>
         <span id="bulkCount" class="bulk-count"></span>
-        <select id="bulkGroup" title=""></select>
+        <select id="bulkGroup" data-i18n-aria="titleGroup"></select>
         <button id="bulkDelete" class="danger" data-i18n="delete"></button>
         <button id="bulkClear" class="ghost" data-i18n="cancel"></button>
       </div>
@@ -65,7 +65,7 @@
             type="password"
             autocomplete="off"
             spellcheck="false"
-            data-i18n-placeholder="cookiePlaceholder"
+            data-i18n-placeholder="cookiePlaceholder" data-i18n-aria="cookiePlaceholder"
           />
           <button id="addCookie" class="ghost" data-i18n="add"></button>
         </div>
@@ -94,12 +94,12 @@
           <span class="uid"></span>
           <span class="note" hidden></span>
           <div class="card-actions">
-            <select class="group"></select>
-            <button class="fav">☆</button>
-            <button class="swap">⇄</button>
-            <button class="copy">⧉</button>
-            <button class="profile">↗</button>
-            <button class="del">🗑</button>
+            <select class="group" data-i18n-aria="titleGroup"></select>
+            <button class="fav" data-i18n-aria="titleFav">☆</button>
+            <button class="swap" data-i18n-aria="titleSwap">⇄</button>
+            <button class="copy" data-i18n-aria="titleCopy">⧉</button>
+            <button class="profile" data-i18n-aria="titleProfile">↗</button>
+            <button class="del" data-i18n-aria="titleDelete">🗑</button>
           </div>
         </div>
         <span class="badge" hidden></span>

@@ -64,8 +64,8 @@
 
 .dlg-input:focus {
   outline: none;
-  border-color: #2f6bff;
-  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.18);
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
 }
 
 .dlg-actions {
@@ -105,12 +105,12 @@
 }
 
 .dlg-btn.primary {
-  background: #2f6bff;
+  background: #7c3aed;
   color: #fff;
 }
 
 .dlg-btn.primary:hover {
-  background: #4d84ff;
+  background: #8b5cf6;
 }
 
 .dlg-btn.danger {

@@ -1,4 +1,4 @@
-import { init, t, apply, setLanguage, getLanguage } from './i18n.js';
+import { init, t, apply, setLanguage, SUPPORTED } from './i18n.js';
 import { confirmDialog } from './dialog.js';
 
 const langSelect = document.getElementById('lang');
@@ -42,7 +42,7 @@ async function boot() {
   versionEl.textContent = chrome.runtime.getManifest().version;
 
   const stored = (await chrome.storage.local.get('lang')).lang;
-  langSelect.value = stored && stored !== 'auto' ? stored : 'auto';
+  langSelect.value = stored && SUPPORTED.includes(stored) ? stored : 'auto';
   document.querySelector('.card').after(notice);
 }
 
@@ -50,7 +50,6 @@ langSelect.addEventListener('change', async () => {
   await setLanguage(langSelect.value);
   apply();
   document.title = t('settingsTitle');
-  langSelect.value = getLanguage();
 });
 
 clearBtn.addEventListener('click', async () => {
@@ -64,6 +63,13 @@ clearBtn.addEventListener('click', async () => {
   const res = await send('clearAll');
   if (!res.ok) return flash(errText(res.error));
   flash(t('noticeCleared'));
+});
+
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'local' || !changes.lang) return;
+  await init();
+  apply();
+  document.title = t('settingsTitle');
 });
 
 boot();

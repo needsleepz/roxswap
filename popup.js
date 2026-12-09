@@ -41,6 +41,7 @@ const state = {
   selecting: false,
   selected: new Set(),
   busy: false,
+  detected: false,
 };
 
 let noticeTimer = 0;
@@ -170,7 +171,7 @@ function chip(label, value, options = {}) {
   node.append(document.createTextNode(label));
   node.addEventListener('click', () => {
     state.filter = value;
-    render();
+    render(false);
   });
   if (options.title) node.title = options.title;
   return node;
@@ -243,10 +244,11 @@ async function manageGroups() {
 function cardFor(account) {
   const node = template.content.firstElementChild.cloneNode(true);
   node.dataset.id = account.id;
+  node.tabIndex = 0;
 
   const avatar = node.querySelector('.avatar');
   const fallback = letterAvatar(account.displayName || account.username);
-  avatar.alt = account.displayName;
+  avatar.alt = account.displayName || account.username;
   avatar.src = account.avatar || fallback;
   avatar.addEventListener('error', () => {
     avatar.src = fallback;
@@ -263,8 +265,8 @@ function cardFor(account) {
   }
 
   node.querySelector('.display').textContent = account.displayName || account.username;
-  node.querySelector('.username').textContent = `@${account.username}`;
-  node.querySelector('.uid').textContent = `ID ${account.userId}`;
+  node.querySelector('.username').textContent = t('userAt', account.username);
+  node.querySelector('.uid').textContent = t('userLabel', account.userId);
 
   const noteEl = node.querySelector('.note');
   if (account.note) {
@@ -272,7 +274,7 @@ function cardFor(account) {
     noteEl.hidden = false;
   }
 
-  const isActive = account.id === (state.liveId ?? state.activeId);
+  const isActive = state.detected && account.id === state.liveId;
   node.classList.toggle('active', isActive);
 
   const badge = node.querySelector('.badge');
@@ -378,7 +380,7 @@ function cardFor(account) {
     const next = await promptDialog({
       title: t('promptRename'),
       value: account.displayName,
-      confirmLabel: t('replace'),
+      confirmLabel: t('save'),
     });
     if (next === null) return;
     const res = await send('rename', { id: account.id, displayName: next });
@@ -386,11 +388,11 @@ function cardFor(account) {
     await render();
   });
 
-  node.querySelector('.uid').addEventListener('dblclick', async () => {
+  noteEl.addEventListener('dblclick', async () => {
     const next = await promptDialog({
       title: t('promptNote'),
       value: account.note || '',
-      confirmLabel: t('replace'),
+      confirmLabel: t('save'),
     });
     if (next === null) return;
     const res = await send('note', { id: account.id, note: next });
@@ -435,7 +437,8 @@ async function render(withDetect = true) {
 
   if (withDetect) {
     const detect = await send('detect');
-    state.liveId = detect.ok ? detect.data?.accountId ?? null : null;
+    state.detected = Boolean(detect.ok && detect.data);
+    state.liveId = detect.data?.accountId ?? null;
   }
 
   const visible = sorted(state.accounts.filter(matches));
@@ -466,6 +469,7 @@ function applyProgress(progress) {
   progressEl.hidden = false;
   const percent = progress.total ? (progress.done / progress.total) * 100 : 0;
   progressFill.style.width = `${percent}%`;
+  progressEl.setAttribute('aria-valuenow', String(Math.round(percent)));
   progressText.textContent = progress.running
     ? t('progressChecking', progress.done, progress.total, progress.ok, progress.bad)
     : t('progressDone', progress.ok, progress.bad);
@@ -698,9 +702,11 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+let searchTimer = 0;
 searchEl.addEventListener('input', () => {
   state.query = searchEl.value;
-  render(false);
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => render(false), 140);
 });
 
 sortEl.addEventListener('change', () => {

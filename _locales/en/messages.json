@@ -1,4 +1,11 @@
 {
+  "pNetR4": { "message": "Loads avatar images from Roblox's CDN" },
+
+  "userAt": { "message": "@$1" },
+  "userLabel": { "message": "ID $1" },
+
+  "shortName": { "message": "RoxSwap" },
+  "save": { "message": "Save" },
   "appName": { "message": "RoxSwap — Roblox Account Switcher" },
   "appDesc": { "message": "Switch between unlimited Roblox accounts. Everything stays on your device." },
   "count": { "message": "$1 accounts" },

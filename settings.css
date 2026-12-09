@@ -59,9 +59,12 @@ h1 {
   background: var(--panel);
 }
 
-h2 {
+h2,
+.h2 {
+  display: block;
   margin: 0 0 10px;
   font-size: 14px;
+  font-weight: 700;
 }
 
 .hint {
@@ -83,7 +86,7 @@ select {
 
 select:focus {
   outline: none;
-  border-color: #2f6bff;
+  border-color: #8b5cf6;
 }
 
 button.danger {

@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>RoxSwap</title>
     <link rel="stylesheet" href="privacy.css" />
   </head>
@@ -40,11 +41,14 @@
         <h2 data-i18n="pNetTitle"></h2>
         <p data-i18n="pNetBody"></p>
         <table>
-          <tr>
-            <th data-i18n="pNetH1"></th>
-            <th data-i18n="pNetH2"></th>
-            <th data-i18n="pNetH3"></th>
-          </tr>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="pNetH1"></th>
+              <th scope="col" data-i18n="pNetH2"></th>
+              <th scope="col" data-i18n="pNetH3"></th>
+            </tr>
+          </thead>
+          <tbody>
           <tr>
             <td><code>users.roblox.com/v1/users/authenticated</code></td>
             <td data-i18n="pNetR1"></td>
@@ -60,6 +64,12 @@
             <td data-i18n="pNetR3"></td>
             <td>Roblox</td>
           </tr>
+          <tr>
+            <td><code>*.rbxcdn.com</code></td>
+            <td data-i18n="pNetR4"></td>
+            <td>Roblox CDN</td>
+          </tr>
+          </tbody>
         </table>
         <p data-i18n="pNetFoot"></p>
       </section>
@@ -67,14 +77,18 @@
       <section>
         <h2 data-i18n="pPermTitle"></h2>
         <table>
-          <tr>
-            <th data-i18n="pPermH1"></th>
-            <th data-i18n="pPermH2"></th>
-          </tr>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="pPermH1"></th>
+              <th scope="col" data-i18n="pPermH2"></th>
+            </tr>
+          </thead>
+          <tbody>
           <tr><td><code>cookies</code></td><td data-i18n="pPermR1"></td></tr>
           <tr><td><code>storage</code> + <code>unlimitedStorage</code></td><td data-i18n="pPermR2"></td></tr>
           <tr><td><code>tabs</code></td><td data-i18n="pPermR3"></td></tr>
           <tr><td><code>host: https://*.roblox.com/*</code></td><td data-i18n="pPermR4"></td></tr>
+          </tbody>
         </table>
         <p data-i18n="pPermNote"></p>
       </section>

@@ -20,6 +20,8 @@ function open({ title, message, value = '', placeholder = '', options, danger = 
   return new Promise((resolve) => {
     if (active) active.cancel();
 
+    const restoreFocus = document.activeElement;
+
     const overlay = document.createElement('div');
     overlay.className = 'dlg-overlay';
 
@@ -28,8 +30,12 @@ function open({ title, message, value = '', placeholder = '', options, danger = 
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
 
+    const headingId = `dlg-title-${Math.random().toString(36).slice(2, 8)}`;
+    box.setAttribute('aria-labelledby', headingId);
+
     const heading = document.createElement('h2');
     heading.className = 'dlg-title';
+    heading.id = headingId;
     heading.textContent = title;
     box.append(heading);
 
@@ -63,6 +69,7 @@ function open({ title, message, value = '', placeholder = '', options, danger = 
       document.removeEventListener('keydown', onKey, true);
       overlay.classList.add('dlg-out');
       setTimeout(() => overlay.remove(), 140);
+      if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
       resolve(result);
     };
 
@@ -91,12 +98,31 @@ function open({ title, message, value = '', placeholder = '', options, danger = 
         finish(null);
         return;
       }
+
+      if (event.key === 'Tab') {
+        const focusables = [...box.querySelectorAll('.dlg-btn, .dlg-input')].filter(
+          (node) => !node.disabled,
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
       if (event.key === 'Enter') {
         const tag = document.activeElement?.tagName;
         if (tag === 'TEXTAREA') return;
         event.preventDefault();
         event.stopPropagation();
-        if (field) finish(field.value);
+        if (document.activeElement?.classList.contains('dlg-btn')) document.activeElement.click();
+        else if (field) finish(field.value);
         else primary?.click();
       }
     };
@@ -139,7 +165,7 @@ export function promptDialog({ title, message, value = '', placeholder = '', con
       { value: null, label: t('cancel'), variant: 'ghost' },
       { value: '__ok__', label: confirmLabel ?? t('add'), variant: 'primary' },
     ],
-  }).then((result) => (result === '__ok__' ? '__ok__' : null));
+  });
 }
 
 /** เลือกหนึ่งในหลายทางเลือก; คืนค่า value ของตัวเลือกที่กด หรือ null */

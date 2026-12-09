@@ -59,6 +59,17 @@ function fail(code, ...subs) {
   return error;
 }
 
+/** คิวเดียวสำหรับงานที่แตะคุกกี้ เพื่อไม่ให้ clear/restore ซ้อนกัน */
+let cookieQueue = Promise.resolve();
+function serialized(task) {
+  const run = cookieQueue.then(task, task);
+  cookieQueue = run.then(
+    () => {},
+    () => {},
+  );
+  return run;
+}
+
 /* --------------------------------- cookies -------------------------------- */
 
 function cookieUrl(cookie) {
@@ -285,6 +296,9 @@ async function switchAccount(id) {
   if (!target) throw fail('errNoAccount');
   if (!target.cookies?.length) throw fail('errNoCookies');
 
+  const previous = await snapshotCookies();
+  const previousIdentity = await fetchIdentity();
+
   await clearRobloxCookies();
   const failures = await restoreCookies(target.cookies);
   const identity = await fetchIdentity();
@@ -293,6 +307,12 @@ async function switchAccount(id) {
     target.status = 'expired';
     target.lastChecked = Date.now();
     await saveAccounts(accounts);
+    await clearRobloxCookies();
+    await restoreCookies(previous);
+    if (previousIdentity) {
+      const back = accounts.find((a) => a.userId === previousIdentity.userId);
+      if (back) await setActiveId(back.id);
+    }
     throw failures.length
       ? fail('errSwitchRejected', failures.length)
       : fail('errSwitchExpired');
@@ -482,6 +502,9 @@ async function renameGroup(id, name) {
   const groups = await getGroups();
   const group = groups.find((g) => g.id === id);
   if (!group) throw fail('errNoGroup');
+  if (groups.some((g) => g.id !== id && g.name.toLowerCase() === label.toLowerCase())) {
+    throw fail('errGroupExists');
+  }
   group.name = label;
   await saveGroups(groups);
   return group;
@@ -489,30 +512,38 @@ async function renameGroup(id, name) {
 
 async function deleteGroup(id) {
   const groups = await getGroups();
-  await saveGroups(groups.filter((g) => g.id !== id));
+  const next = groups.filter((g) => g.id !== id);
+  if (next.length === groups.length) throw fail('errNoGroup');
+  await saveGroups(next);
   const accounts = await getAccounts();
   for (const account of accounts) {
     if (account.groupId === id) account.groupId = null;
   }
   await saveAccounts(accounts);
-  return groups.length - 1;
+  return next.length;
 }
 
 async function assignGroup(ids, groupId) {
   const set = new Set(ids || []);
   const accounts = await getAccounts();
+  let changed = 0;
   for (const account of accounts) {
-    if (set.has(account.id)) account.groupId = groupId || null;
+    if (!set.has(account.id)) continue;
+    account.groupId = groupId || null;
+    changed += 1;
   }
   await saveAccounts(accounts);
-  return set.size;
+  return changed;
 }
 
 /* ------------------------------- health check ----------------------------- */
 
 async function checkAll() {
   const accounts = await getAccounts();
-  if (!accounts.length) return { ok: 0, bad: 0 };
+  if (!accounts.length) {
+    await chrome.storage.local.remove(PROGRESS_KEY);
+    return { ok: 0, bad: 0 };
+  }
 
   const original = await snapshotCookies();
   const originalIdentity = await fetchIdentity();
@@ -523,44 +554,46 @@ async function checkAll() {
 
   let ok = 0;
   let bad = 0;
-  for (let index = 0; index < accounts.length; index += 1) {
-    const account = accounts[index];
+  try {
+    for (let index = 0; index < accounts.length; index += 1) {
+      const account = accounts[index];
+      await clearRobloxCookies();
+      await restoreCookies(account.cookies || []);
+      const identity = await fetchIdentity();
+      const valid = Boolean(identity && identity.userId === account.userId);
+      account.status = valid ? 'ok' : 'expired';
+      account.lastChecked = Date.now();
+      if (valid) ok += 1;
+      else bad += 1;
+      await chrome.storage.local.set({
+        [PROGRESS_KEY]: {
+          total: accounts.length,
+          done: index + 1,
+          running: true,
+          ok,
+          bad,
+        },
+      });
+    }
+  } finally {
     await clearRobloxCookies();
-    await restoreCookies(account.cookies || []);
-    const identity = await fetchIdentity();
-    const valid = Boolean(identity && identity.userId === account.userId);
-    account.status = valid ? 'ok' : 'expired';
-    account.lastChecked = Date.now();
-    if (valid) ok += 1;
-    else bad += 1;
+    await restoreCookies(original);
+    const back = originalIdentity
+      ? accounts.find((a) => a.userId === originalIdentity.userId)
+      : null;
+    await saveAccounts(accounts);
+    if (back) await setActiveId(back.id);
     await chrome.storage.local.set({
       [PROGRESS_KEY]: {
         total: accounts.length,
-        done: index + 1,
-        running: true,
+        done: accounts.length,
+        running: false,
         ok,
         bad,
       },
     });
+    await reloadRobloxTabs();
   }
-
-  await clearRobloxCookies();
-  await restoreCookies(original);
-  const back = originalIdentity
-    ? accounts.find((a) => a.userId === originalIdentity.userId)
-    : null;
-  await saveAccounts(accounts);
-  if (back) await setActiveId(back.id);
-  await chrome.storage.local.set({
-    [PROGRESS_KEY]: {
-      total: accounts.length,
-      done: accounts.length,
-      running: false,
-      ok,
-      bad,
-    },
-  });
-  await reloadRobloxTabs();
   return { ok, bad };
 }
 
@@ -731,10 +764,10 @@ const handlers = {
   list: () => listAccounts(),
   detect: () => detectCurrent(),
   addCurrent: () => addCurrentAccount(),
-  addCookie: (msg) => addAccountFromCookie(msg.cookie),
-  addBulk: (msg) => addAccountsFromText(msg.text),
+  addCookie: (msg) => serialized(() => addAccountFromCookie(msg.cookie)),
+  addBulk: (msg) => serialized(() => addAccountsFromText(msg.text)),
   copyAll: () => copyAllSecurity(),
-  switch: (msg) => switchAccount(msg.id),
+  switch: (msg) => serialized(() => switchAccount(msg.id)),
   remove: (msg) => deleteAccount(msg.id),
   removeMany: (msg) => deleteMany(msg.ids),
   favorite: (msg) => toggleFavorite(msg.id),
@@ -748,7 +781,7 @@ const handlers = {
   renameGroup: (msg) => renameGroup(msg.id, msg.name),
   deleteGroup: (msg) => deleteGroup(msg.id),
   assignGroup: (msg) => assignGroup(msg.ids, msg.groupId),
-  checkAll: () => checkAll(),
+  checkAll: () => serialized(() => checkAll()),
   export: () => exportData(),
   import: (msg) => importData(msg.payload, msg.mode),
   clearAll: () => clearAll(),

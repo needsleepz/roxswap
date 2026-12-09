@@ -1,4 +1,11 @@
 {
+  "pNetR4": { "message": "โหลดรูปโปรไฟล์จาก CDN ของ Roblox" },
+
+  "userAt": { "message": "@$1" },
+  "userLabel": { "message": "ID $1" },
+
+  "shortName": { "message": "RoxSwap" },
+  "save": { "message": "บันทึก" },
   "appName": { "message": "RoxSwap — สลับบัญชี Roblox" },
   "appDesc": { "message": "สลับบัญชี Roblox ได้ไม่จำกัด ข้อมูลทั้งหมดอยู่บนเครื่องคุณ" },
   "count": { "message": "$1 บัญชี" },

@@ -58,11 +58,14 @@ export function getLanguage() {
   return active;
 }
 
-/** แปลข้อความ; $1, $2, ... ถูกแทนด้วย subs ตามลำดับ */
+/** แปลข้อความ; $1, $2, ... ถูกแทนด้วย subs ตามลำดับ (แทนรอบเดียว) */
 export function t(key, ...subs) {
   const raw = table[key] ?? fallbackTable[key] ?? key;
   if (!subs.length) return raw;
-  return subs.reduce((text, value, index) => text.split(`$${index + 1}`).join(String(value)), raw);
+  return raw.replace(/\$(\d)/g, (match, index) => {
+    const value = subs[Number(index) - 1];
+    return value === undefined ? match : String(value);
+  });
 }
 
 /** เติมข้อความลง element ที่มี data-i18n / data-i18n-title / data-i18n-placeholder */
