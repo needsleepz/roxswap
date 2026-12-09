@@ -81,6 +81,8 @@ The UI ships in English, Thai, Simplified Chinese, Spanish and Brazilian Portugu
 The language follows your browser by default and can be overridden in settings.
 Adding a locale is one folder under `_locales/` — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+![Settings](docs/settings.png)
+
 ## FAQ
 
 **Is RoxSwap safe?**
