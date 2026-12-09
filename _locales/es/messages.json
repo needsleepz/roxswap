@@ -1,4 +1,10 @@
 {
+  "groupRename": { "message": "Renombrar" },
+  "groupDelete": { "message": "Eliminar" },
+  "groupSure": { "message": "¿Seguro?" },
+  "close": { "message": "Cerrar" },
+  "groupEmpty": { "message": "Aún no hay grupos" },
+
   "copySelected": { "message": "Copiar seleccionadas" },
   "exportSelected": { "message": "Exportar seleccionadas" },
 

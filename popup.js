@@ -1,5 +1,5 @@
 import { init, t, apply } from './i18n.js';
-import { confirmDialog, promptDialog, choiceDialog } from './dialog.js';
+import { confirmDialog, promptDialog, choiceDialog, customDialog } from './dialog.js';
 
 const listEl = document.getElementById('list');
 const emptyEl = document.getElementById('empty');
@@ -51,7 +51,6 @@ const state = {
   detected: false,
   visible: [],
   repairingId: null,
-  filterRestored: false,
 };
 
 let noticeTimer = 0;
@@ -253,28 +252,112 @@ function renderChips() {
 }
 
 async function manageGroups() {
-  for (const group of [...state.groups]) {
-    const result = await choiceDialog({
-      title: group.name,
-      message: t('chipManageGroups'),
-      options: [
-        { value: 'skip', label: t('cancel'), variant: 'ghost' },
-        { value: 'rename', label: t('replace'), variant: 'ghost' },
-        { value: 'delete', label: t('delete'), variant: 'danger' },
-      ],
-    });
-    if (result === 'rename') {
-      const name = await promptDialog({ title: t('promptGroup'), value: group.name, confirmLabel: t('replace') });
-      if (name === null || !name.trim() || name === group.name) continue;
-      const res = await send('renameGroup', { id: group.id, name });
-      if (!res.ok) notice(errText(res.error), true);
-    } else if (result === 'delete') {
-      const res = await send('deleteGroup', { id: group.id });
-      if (!res.ok) notice(errText(res.error), true);
-      if (state.filter === `g:${group.id}`) state.filter = 'all';
+  const body = document.createElement('div');
+  body.className = 'gm';
+  const list = document.createElement('div');
+  list.className = 'gm-list';
+  body.append(list);
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'dlg-btn ghost gm-add';
+  addBtn.textContent = t('chipAddGroup');
+  body.append(addBtn);
+
+  const draw = () => {
+    list.replaceChildren();
+    if (!state.groups.length) {
+      const empty = document.createElement('p');
+      empty.className = 'gm-empty';
+      empty.textContent = t('groupEmpty');
+      list.append(empty);
+      return;
     }
-  }
-  await render();
+    for (const group of state.groups) {
+      const row = document.createElement('div');
+      row.className = 'gm-row';
+      row.classList.toggle('on', state.filter === `g:${group.id}`);
+
+      const dot = document.createElement('span');
+      dot.className = 'gm-dot';
+      dot.style.background = group.color;
+
+      const name = document.createElement('span');
+      name.className = 'gm-name';
+      name.textContent = group.name;
+
+      const rename = document.createElement('button');
+      rename.className = 'gm-btn';
+      rename.textContent = t('groupRename');
+      rename.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.className = 'gm-input';
+        input.value = group.name;
+        row.replaceChildren(dot, input);
+        const save = document.createElement('button');
+        save.className = 'gm-btn';
+        save.textContent = t('save');
+        const commit = async () => {
+          const value = input.value.trim();
+          if (!value || value === group.name) return draw();
+          const res = await send('renameGroup', { id: group.id, name: value });
+          if (!res.ok) return notice(errText(res.error), true);
+          await render(false);
+          draw();
+        };
+        save.addEventListener('click', commit);
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            event.stopPropagation();
+            commit();
+          }
+        });
+        row.append(save);
+        input.focus();
+        input.select();
+      });
+
+      const del = document.createElement('button');
+      del.className = 'gm-btn danger';
+      del.textContent = t('groupDelete');
+      let armed = false;
+      del.addEventListener('click', async () => {
+        if (!armed) {
+          armed = true;
+          del.textContent = t('groupSure');
+          setTimeout(() => {
+            armed = false;
+            del.textContent = t('groupDelete');
+          }, 3000);
+          return;
+        }
+        const res = await send('deleteGroup', { id: group.id });
+        if (!res.ok) return notice(errText(res.error), true);
+        if (state.filter === `g:${group.id}`) {
+          state.filter = 'all';
+          chrome.storage.local.set({ filter: 'all' });
+        }
+        await render(false);
+        draw();
+      });
+
+      row.append(dot, name, rename, del);
+      list.append(row);
+    }
+  };
+  draw();
+
+  addBtn.addEventListener('click', async () => {
+    const name = await promptDialog({ title: t('promptGroup'), confirmLabel: t('add') });
+    if (name === null || !name.trim()) return draw();
+    const res = await send('createGroup', { name });
+    if (!res.ok) return notice(errText(res.error), true);
+    await render(false);
+    draw();
+  });
+
+  await customDialog({ title: t('chipManageGroups'), body, closeLabel: t('close') });
+  await render(false);
 }
 
 /* ---------------------------------- cards --------------------------------- */
@@ -495,14 +578,6 @@ async function render(withDetect = true) {
   state.activeId = res.data.activeId;
   state.repairingId = res.data.repairingId ?? null;
 
-  if (!state.filterRestored) {
-    state.filterRestored = true;
-    const stored = (await chrome.storage.local.get('filter')).filter;
-    if (stored === 'nogroup' || stored === 'fav' || stored === 'expired') state.filter = stored;
-    else if (stored?.startsWith('g:') && state.groups.some((g) => g.id === stored.slice(2))) {
-      state.filter = stored;
-    }
-  }
   if (state.filter.startsWith('g:') && !state.groups.some((g) => g.id === state.filter.slice(2))) {
     state.filter = 'all';
   }
@@ -839,6 +914,14 @@ async function applySize() {
   document.querySelector('.app').style.maxHeight = `${height}px`;
 }
 
+/** หมวดที่เปิดล่าสุด — โหลดก่อน render แรก ไม่งั้นกดเพิ่มบัญชีทันทีแล้วจะหลุดกลุ่ม */
+async function applyFilter() {
+  const stored = (await chrome.storage.local.get('filter')).filter;
+  if (!stored) return;
+  if (stored === 'nogroup' || stored === 'fav' || stored === 'expired') state.filter = stored;
+  else if (stored.startsWith('g:')) state.filter = stored;
+}
+
 /** ตัวเลือกการจัดเรียงที่บันทึกไว้ */
 async function applySort() {
   const stored = (await chrome.storage.local.get('sort')).sort;
@@ -861,5 +944,6 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 await init();
 apply();
 await applySize();
+await applyFilter();
 await applySort();
 await render();

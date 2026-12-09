@@ -1,4 +1,10 @@
 {
+  "groupRename": { "message": "เปลี่ยนชื่อ" },
+  "groupDelete": { "message": "ลบ" },
+  "groupSure": { "message": "แน่ใจ?" },
+  "close": { "message": "ปิด" },
+  "groupEmpty": { "message": "ยังไม่มีกลุ่ม" },
+
   "copySelected": { "message": "คัดลอกที่เลือก" },
   "exportSelected": { "message": "ส่งออกที่เลือก" },
 

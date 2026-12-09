@@ -31,6 +31,7 @@ because there is no backend at all.
 | **Session health check** | Verifies saved cookies, marks dead ones as expired, restores your session afterwards. Runs automatically every 4 hours (can be turned off) |
 | **Repair** | Re-login an expired account and save it back **without losing its group, note or pin** |
 | **Remembers the view** | The group you had open is restored next time, and new accounts land in it |
+| **Group manager** | The gear chip opens one list with rename/delete per group, highlighting the open one |
 | **Backup & restore** | Export/import a JSON file you own |
 | **Cookie paste** | Add one account from a `.ROBLOSECURITY` value, or paste many at once separated by newlines, spaces, `\|` or Roblox's own marker |
 | **Copy all** | Copy every stored `.ROBLOSECURITY` in one go |

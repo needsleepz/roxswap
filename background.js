@@ -225,6 +225,7 @@ function buildAccount(identity, cookies, extra = {}) {
 
 async function upsertAccount(identity, cookies, groupId = null) {
   const accounts = await getAccounts();
+  if (groupId && !(await getGroups()).some((group) => group.id === groupId)) groupId = null;
   const avatar = await fetchAvatar(identity.userId);
   const existing = accounts.find((a) => a.userId === identity.userId);
   if (existing) {

@@ -1,4 +1,10 @@
 {
+  "groupRename": { "message": "重命名" },
+  "groupDelete": { "message": "删除" },
+  "groupSure": { "message": "确定？" },
+  "close": { "message": "关闭" },
+  "groupEmpty": { "message": "还没有分组" },
+
   "copySelected": { "message": "复制所选" },
   "exportSelected": { "message": "导出所选" },
 

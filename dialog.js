@@ -16,7 +16,7 @@ function mount() {
  * เปิดกล่องโต้ตอบแบบ promise
  * @returns {Promise<string|boolean|null>}
  */
-function open({ title, message, value = '', placeholder = '', options, danger = false, input = false }) {
+function open({ title, message, body, value = '', placeholder = '', options, danger = false, input = false }) {
   return new Promise((resolve) => {
     if (active) active.cancel();
 
@@ -45,6 +45,8 @@ function open({ title, message, value = '', placeholder = '', options, danger = 
       text.textContent = message;
       box.append(text);
     }
+
+    if (body) box.append(body);
 
     let field = null;
     if (input) {
@@ -171,4 +173,14 @@ export function promptDialog({ title, message, value = '', placeholder = '', con
 /** เลือกหนึ่งในหลายทางเลือก; คืนค่า value ของตัวเลือกที่กด หรือ null */
 export function choiceDialog({ title, message, options }) {
   return open({ title, message, options });
+}
+
+/** กล่องที่มีเนื้อหากำหนดเองได้ (ใช้ทำหน้าจัดการ) */
+export function customDialog({ title, message, body, closeLabel }) {
+  return open({
+    title,
+    message,
+    body,
+    options: [{ value: null, label: closeLabel ?? t('cancel'), variant: 'ghost' }],
+  });
 }
