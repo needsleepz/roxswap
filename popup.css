@@ -53,6 +53,11 @@ button {
   max-height: 600px;
 }
 
+/* แถบเครื่องมือ/แจ้งเตือน/ความคืบหน้า ต้องไม่ถูกบีบจนข้อความขาด */
+.app > * {
+  flex: 0 0 auto;
+}
+
 /* --------------------------------- header --------------------------------- */
 
 .bar {
@@ -220,7 +225,7 @@ button {
 .progress {
   position: relative;
   margin: 11px 16px 0;
-  height: 24px;
+  height: 26px;
   border-radius: 8px;
   background: #131822;
   border: 1px solid var(--line);
@@ -237,11 +242,15 @@ button {
 
 .progress-text {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   height: 100%;
+  padding: 0 8px;
+  line-height: 24px;
   font-size: 10.5px;
   color: #cfe0ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------------------------------- list ---------------------------------- */
@@ -252,7 +261,8 @@ button {
   gap: 10px;
   padding: 12px 16px;
   overflow-y: auto;
-  min-height: 120px;
+  min-height: 0;
+  flex: 1 1 auto;
   align-content: start;
 }
 
