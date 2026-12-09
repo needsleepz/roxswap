@@ -30,7 +30,8 @@ because there is no backend at all.
 | **Bulk actions** | Select many accounts to move them to a group or delete them at once |
 | **Session health check** | Verifies every saved cookie, marks dead ones as expired, restores your session afterwards |
 | **Backup & restore** | Export/import a JSON file you own |
-| **Cookie paste** | Add an account from a `.ROBLOSECURITY` value without logging in |
+| **Cookie paste** | Add one account from a `.ROBLOSECURITY` value, or paste many at once separated by newlines, spaces, `\|` or Roblox's own marker |
+| **Copy all** | Copy every stored `.ROBLOSECURITY` in one go |
 | **Keyboard first** | `/` to search, `1`–`9` to switch, arrow keys + `Enter` |
 | **5 languages** | English, ไทย, 简体中文, Español, Português (Brasil) |
 
@@ -149,6 +150,8 @@ RoxSwap เป็นทางเลือกโอเพนซอร์สสำ
 ### ใช้งาน
 
 - ล็อกอินบัญชีที่ต้องการ → เปิดป๊อปอัป → **+ เพิ่มบัญชีที่ใช้อยู่** (หรือวาง `.ROBLOSECURITY`)
+- วางหลายบัญชีพร้อมกันได้โดยคั่นด้วยการขึ้นบรรทัดใหม่, ช่องว่าง, `|` หรือ marker ของ Roblox
+- ปุ่ม **คัดลอกทั้งหมด** คัดลอกทุกค่าในครั้งเดียว
 - กด **⇄** เพื่อสลับ — ระบบล้างคุกกี้เดิม ใส่ชุดใหม่ ยืนยันตัวตน แล้วโหลดแท็บใหม่ให้
 - ดับเบิลคลิกชื่อเพื่อเปลี่ยนชื่อ, ดับเบิลคลิกบรรทัด `ID …` เพื่อใส่โน้ต
 - กด **⚙** เพื่อเปลี่ยนภาษาและจัดการข้อมูลในเครื่อง
