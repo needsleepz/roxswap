@@ -11,6 +11,7 @@ desktop.ini
 # build / packaging output
 *.crx
 *.pem
+!keys/*.pem
 *.zip
 dist/
 build/
