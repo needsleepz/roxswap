@@ -6,7 +6,7 @@
   "description": "__MSG_appDesc__",
   "default_locale": "en",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "cookies", "tabs", "unlimitedStorage"],
+  "permissions": ["storage", "cookies", "tabs", "unlimitedStorage", "alarms"],
   "host_permissions": ["https://*.roblox.com/*", "https://roblox.com/*", "http://*.roblox.com/*", "http://roblox.com/*"],
   "background": {
     "service_worker": "background.js",

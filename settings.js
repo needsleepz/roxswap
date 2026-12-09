@@ -3,6 +3,8 @@ import { confirmDialog } from './dialog.js';
 
 const langSelect = document.getElementById('lang');
 const sizeSelect = document.getElementById('size');
+const heightSelect = document.getElementById('height');
+const autoCheckEl = document.getElementById('autoCheck');
 const clearBtn = document.getElementById('clearAll');
 const versionEl = document.getElementById('version');
 const notice = document.createElement('p');
@@ -47,6 +49,11 @@ async function boot() {
 
   const size = (await chrome.storage.local.get('popupWidth')).popupWidth;
   sizeSelect.value = ['372', '500', '680'].includes(String(size)) ? String(size) : '680';
+
+  autoCheckEl.checked = (await chrome.storage.local.get('autoCheck')).autoCheck !== false;
+
+  const height = (await chrome.storage.local.get('popupHeight')).popupHeight;
+  heightSelect.value = ['380', '480', '600'].includes(String(height)) ? String(height) : '600';
   document.querySelector('.card').after(notice);
 }
 
@@ -71,6 +78,16 @@ clearBtn.addEventListener('click', async () => {
 
 sizeSelect.addEventListener('change', async () => {
   await chrome.storage.local.set({ popupWidth: Number(sizeSelect.value) });
+  flash(t('sizeHint'));
+});
+
+autoCheckEl.addEventListener('change', async () => {
+  await chrome.storage.local.set({ autoCheck: autoCheckEl.checked });
+  flash(t('autoCheckHint'));
+});
+
+heightSelect.addEventListener('change', async () => {
+  await chrome.storage.local.set({ popupHeight: Number(heightSelect.value) });
   flash(t('sizeHint'));
 });
 

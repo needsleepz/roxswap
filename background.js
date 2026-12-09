@@ -14,6 +14,9 @@ const STORE_KEY = 'accounts';
 const GROUP_KEY = 'groups';
 const ACTIVE_KEY = 'activeAccountId';
 const PROGRESS_KEY = 'checkProgress';
+const REPAIR_KEY = 'repairingId';
+const ALARM_NAME = 'health-check';
+const CHECK_INTERVAL_MINUTES = 240;
 const MAX_COOKIES_PER_ACCOUNT = 800;
 
 const GROUP_COLORS = ['#4d84ff', '#3ddc97', '#ffc94a', '#ff7ac8', '#a78bfa', '#ff8a5c', '#5ce1e6'];
@@ -220,7 +223,7 @@ function buildAccount(identity, cookies, extra = {}) {
   };
 }
 
-async function upsertAccount(identity, cookies) {
+async function upsertAccount(identity, cookies, groupId = null) {
   const accounts = await getAccounts();
   const avatar = await fetchAvatar(identity.userId);
   const existing = accounts.find((a) => a.userId === identity.userId);
@@ -232,16 +235,17 @@ async function upsertAccount(identity, cookies) {
     existing.status = 'ok';
     existing.lastChecked = Date.now();
     existing.updatedAt = Date.now();
+    if (groupId && !existing.groupId) existing.groupId = groupId;
     await saveAccounts(accounts);
     return { account: existing, created: false };
   }
-  const account = buildAccount(identity, cookies, { avatar });
+  const account = buildAccount(identity, cookies, { avatar, groupId: groupId || null });
   accounts.push(account);
   await saveAccounts(accounts);
   return { account, created: true };
 }
 
-async function addCurrentAccount() {
+async function addCurrentAccount(groupId) {
   const identity = await fetchIdentity();
   if (!identity) {
     throw fail('errNotLoggedIn');
@@ -255,12 +259,12 @@ async function addCurrentAccount() {
   return { account, created };
 }
 
-async function addAccountFromCookie(raw) {
+async function addAccountFromCookie(raw, groupId = null) {
   const tokens = extractSecurityTokens(raw);
   if (!String(raw || '').trim()) throw fail('errPasteFirst');
   if (!tokens.length) throw fail('errNoSecurity');
   if (tokens.length > 1) {
-    const bulk = await addAccountsFromText(raw);
+    const bulk = await addAccountsFromText(raw, groupId);
     return { bulk: true, ...bulk };
   }
 
@@ -285,7 +289,7 @@ async function addAccountFromCookie(raw) {
   }
 
   const cookies = await snapshotCookies();
-  const { account, created } = await upsertAccount(identity, cookies);
+  const { account, created } = await upsertAccount(identity, cookies, groupId);
   await setActiveId(account.id);
   return { account, created };
 }
@@ -385,7 +389,7 @@ function securityCookie(value) {
   };
 }
 
-async function addAccountsFromText(raw) {
+async function addAccountsFromText(raw, groupId = null) {
   const tokens = extractSecurityTokens(raw);
   if (!tokens.length) throw fail('errNoSecurity');
 
@@ -402,7 +406,7 @@ async function addAccountsFromText(raw) {
       continue;
     }
     const cookies = await snapshotCookies();
-    const { created } = await upsertAccount(identity, cookies);
+    const { created } = await upsertAccount(identity, cookies, groupId);
     if (created) result.added += 1;
     else result.updated += 1;
   }
@@ -425,6 +429,26 @@ async function copyAllSecurity() {
     .filter(Boolean);
   if (!lines.length) throw fail('errNoAccounts');
   return lines.join('\n');
+}
+
+async function copySelected(ids) {
+  const set = new Set(ids || []);
+  const accounts = (await getAccounts()).filter((account) => set.has(account.id));
+  const lines = accounts
+    .map((account) => account.cookies?.find((cookie) => cookie.name === '.ROBLOSECURITY')?.value)
+    .filter(Boolean);
+  if (!lines.length) throw fail('errNoCookies');
+  return lines.join('\n');
+}
+
+async function exportSelected(ids) {
+  const set = new Set(ids || []);
+  const accounts = (await getAccounts()).filter((account) => set.has(account.id));
+  if (!accounts.length) throw fail('errNoAccount');
+  const groups = (await getGroups()).filter((group) =>
+    accounts.some((account) => account.groupId === group.id),
+  );
+  return { app: 'roxswap', version: 1, exportedAt: Date.now(), groups, accounts };
 }
 
 async function deleteAccount(id) {
@@ -597,6 +621,82 @@ async function checkAll() {
   return { ok, bad };
 }
 
+/* ---------------------------------- repair -------------------------------- */
+
+async function startRepair(id) {
+  const accounts = await getAccounts();
+  const account = accounts.find((a) => a.id === id);
+  if (!account) throw fail('errNoAccount');
+  await chrome.storage.local.set({ [REPAIR_KEY]: id });
+  await chrome.tabs.create({ url: `https://www.roblox.com/users/${account.userId}/profile` });
+  return account.displayName;
+}
+
+async function finishRepair() {
+  const id = (await chrome.storage.local.get(REPAIR_KEY))[REPAIR_KEY];
+  if (!id) throw fail('errNoRepair');
+  const accounts = await getAccounts();
+  const account = accounts.find((a) => a.id === id);
+  if (!account) throw fail('errNoAccount');
+
+  const identity = await fetchIdentity();
+  if (!identity) throw fail('errNotLoggedIn');
+  if (identity.userId !== account.userId) throw fail('errRepairMismatch', identity.username);
+
+  account.cookies = await snapshotCookies();
+  account.status = 'ok';
+  account.lastChecked = Date.now();
+  account.updatedAt = Date.now();
+  await saveAccounts(accounts);
+  await chrome.storage.local.remove(REPAIR_KEY);
+  await setActiveId(account.id);
+  await reloadRobloxTabs();
+  return account;
+}
+
+async function cancelRepair() {
+  await chrome.storage.local.remove(REPAIR_KEY);
+  return true;
+}
+
+/* ------------------------------- auto check ------------------------------- */
+
+async function autoCheckEnabled() {
+  const stored = (await chrome.storage.local.get('autoCheck')).autoCheck;
+  return stored !== false;
+}
+
+async function ensureAlarm() {
+  if (!(await autoCheckEnabled())) {
+    await chrome.alarms.clear(ALARM_NAME);
+    return;
+  }
+  const existing = await chrome.alarms.get(ALARM_NAME);
+  if (!existing) {
+    chrome.alarms.create(ALARM_NAME, {
+      delayInMinutes: 5,
+      periodInMinutes: CHECK_INTERVAL_MINUTES,
+    });
+  }
+}
+
+async function runAutoCheck() {
+  if (!(await autoCheckEnabled())) return;
+  const accounts = await getAccounts();
+  if (!accounts.length) return;
+  if ((await chrome.storage.local.get(REPAIR_KEY))[REPAIR_KEY]) return;
+  await checkAll();
+}
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name !== ALARM_NAME) return;
+  serialized(() => runAutoCheck()).catch(() => {});
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  ensureAlarm();
+});
+
 /* ------------------------------ import / export --------------------------- */
 
 async function exportData() {
@@ -716,7 +816,9 @@ async function listAccounts() {
   const accounts = await getAccounts();
   const groups = await getGroups();
   const activeId = await getActiveId();
-  const progress = (await chrome.storage.local.get(PROGRESS_KEY))[PROGRESS_KEY] ?? null;
+  const extra = await chrome.storage.local.get([PROGRESS_KEY, REPAIR_KEY]);
+  const progress = extra[PROGRESS_KEY] ?? null;
+  const repairingId = extra[REPAIR_KEY] ?? null;
   return {
     accounts: accounts.map((a) => ({
       id: a.id,
@@ -734,6 +836,7 @@ async function listAccounts() {
     groups,
     activeId,
     progress,
+    repairingId,
   };
 }
 
@@ -763,10 +866,12 @@ async function clearAll() {
 const handlers = {
   list: () => listAccounts(),
   detect: () => detectCurrent(),
-  addCurrent: () => addCurrentAccount(),
-  addCookie: (msg) => serialized(() => addAccountFromCookie(msg.cookie)),
-  addBulk: (msg) => serialized(() => addAccountsFromText(msg.text)),
+  addCurrent: (msg) => addCurrentAccount(msg.groupId),
+  addCookie: (msg) => serialized(() => addAccountFromCookie(msg.cookie, msg.groupId)),
+  addBulk: (msg) => serialized(() => addAccountsFromText(msg.text, msg.groupId)),
   copyAll: () => copyAllSecurity(),
+  copySelected: (msg) => copySelected(msg.ids),
+  exportSelected: (msg) => exportSelected(msg.ids),
   switch: (msg) => serialized(() => switchAccount(msg.id)),
   remove: (msg) => deleteAccount(msg.id),
   removeMany: (msg) => deleteMany(msg.ids),
@@ -785,6 +890,9 @@ const handlers = {
   export: () => exportData(),
   import: (msg) => importData(msg.payload, msg.mode),
   clearAll: () => clearAll(),
+  repair: (msg) => serialized(() => startRepair(msg.id)),
+  repairSave: () => serialized(() => finishRepair()),
+  repairCancel: () => cancelRepair(),
 };
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -804,4 +912,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
     await chrome.storage.local.set({ installedAt: Date.now() });
   }
+  await ensureAlarm();
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.autoCheck) ensureAlarm();
 });

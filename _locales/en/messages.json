@@ -1,4 +1,30 @@
 {
+  "copySelected": { "message": "Copy selected" },
+  "exportSelected": { "message": "Export selected" },
+
+  "chipNoGroup": { "message": "No group $1" },
+  "selectAll": { "message": "Select all in this view" },
+
+  "repair": { "message": "Repair" },
+  "repairing": { "message": "Repairing" },
+  "repairHint": { "message": "Log in to this account in the tab that just opened, then press Save." },
+  "repairSave": { "message": "Save repair" },
+  "repairCancel": { "message": "Cancel repair" },
+  "autoCheck": { "message": "Auto health check" },
+  "autoCheckHint": { "message": "Checks every 4 hours in the background" },
+  "errRepairMismatch": { "message": "That is a different account ($1)" },
+  "errNoRepair": { "message": "No repair in progress" },
+  "noticeRepaired": { "message": "Account repaired" },
+  "statusChecked": { "message": "Last checked: $1" },
+  "statusNever": { "message": "Never checked" },
+  "timeJustNow": { "message": "just now" },
+  "timeHoursAgo": { "message": "$1 h ago" },
+
+  "heightLabel": { "message": "Popup height" },
+  "heightSmall": { "message": "Short (380 px)" },
+  "heightMedium": { "message": "Medium (480 px)" },
+  "heightLarge": { "message": "Tall (600 px)" },
+
   "sizeLabel": { "message": "Popup size" },
   "sizeSmall": { "message": "Compact (372 px)" },
   "sizeMedium": { "message": "Medium (500 px)" },

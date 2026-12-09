@@ -27,8 +27,10 @@ because there is no backend at all.
 | **Groups** | Organise accounts into named, colour-coded groups and filter by them |
 | **Search & sort** | Search by name, `@username`, user ID or note; sort by recency, name, group or status |
 | **Pins & notes** | Pin favourites to the top, keep a private note per account |
-| **Bulk actions** | Select many accounts to move them to a group or delete them at once |
-| **Session health check** | Verifies every saved cookie, marks dead ones as expired, restores your session afterwards |
+| **Bulk actions** | Select all in the current view, then move, copy, export or delete in one go |
+| **Session health check** | Verifies saved cookies, marks dead ones as expired, restores your session afterwards. Runs automatically every 4 hours (can be turned off) |
+| **Repair** | Re-login an expired account and save it back **without losing its group, note or pin** |
+| **Remembers the view** | The group you had open is restored next time, and new accounts land in it |
 | **Backup & restore** | Export/import a JSON file you own |
 | **Cookie paste** | Add one account from a `.ROBLOSECURITY` value, or paste many at once separated by newlines, spaces, `\|` or Roblox's own marker |
 | **Copy all** | Copy every stored `.ROBLOSECURITY` in one go |
@@ -152,6 +154,8 @@ RoxSwap เป็นทางเลือกโอเพนซอร์สสำ
 
 - ล็อกอินบัญชีที่ต้องการ → เปิดป๊อปอัป → **+ เพิ่มบัญชีที่ใช้อยู่** (หรือวาง `.ROBLOSECURITY`)
 - วางหลายบัญชีพร้อมกันได้โดยคั่นด้วยการขึ้นบรรทัดใหม่, ช่องว่าง, `|` หรือ marker ของ Roblox
+- บัญชีที่หมดอายุจะมีปุ่ม **ซ่อม** — ล็อกอินใหม่แล้วกดบันทึก กลุ่ม/โน้ต/ปักหมุดยังอยู่
+- ตรวจสุขภาพคุกกี้อัตโนมัติทุก 4 ชั่วโมง (ปิดได้ในหน้าตั้งค่า)
 - ปุ่ม **คัดลอกทั้งหมด** คัดลอกทุกค่าในครั้งเดียว
 - กด **⇄** เพื่อสลับ — ระบบล้างคุกกี้เดิม ใส่ชุดใหม่ ยืนยันตัวตน แล้วโหลดแท็บใหม่ให้
 - ดับเบิลคลิกชื่อเพื่อเปลี่ยนชื่อ, ดับเบิลคลิกบรรทัด `ID …` เพื่อใส่โน้ต

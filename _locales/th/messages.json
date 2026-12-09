@@ -1,4 +1,30 @@
 {
+  "copySelected": { "message": "คัดลอกที่เลือก" },
+  "exportSelected": { "message": "ส่งออกที่เลือก" },
+
+  "chipNoGroup": { "message": "ไม่มีกลุ่ม $1" },
+  "selectAll": { "message": "เลือกทั้งหมดในหมวดนี้" },
+
+  "repair": { "message": "ซ่อม" },
+  "repairing": { "message": "กำลังซ่อม" },
+  "repairHint": { "message": "ล็อกอินบัญชีนี้ในแท็บที่เพิ่งเปิด แล้วกดบันทึก" },
+  "repairSave": { "message": "บันทึกการซ่อม" },
+  "repairCancel": { "message": "ยกเลิกการซ่อม" },
+  "autoCheck": { "message": "ตรวจสอบอัตโนมัติ" },
+  "autoCheckHint": { "message": "ตรวจทุก 4 ชั่วโมงเบื้องหลัง" },
+  "errRepairMismatch": { "message": "นี่คือบัญชีอื่น ($1)" },
+  "errNoRepair": { "message": "ไม่มีการซ่อมค้างอยู่" },
+  "noticeRepaired": { "message": "ซ่อมบัญชีแล้ว" },
+  "statusChecked": { "message": "ตรวจล่าสุด: $1" },
+  "statusNever": { "message": "ยังไม่เคยตรวจ" },
+  "timeJustNow": { "message": "เมื่อสักครู่" },
+  "timeHoursAgo": { "message": "$1 ชม. ที่แล้ว" },
+
+  "heightLabel": { "message": "ความสูงป็อปอัป" },
+  "heightSmall": { "message": "เตี้ย (380 px)" },
+  "heightMedium": { "message": "กลาง (480 px)" },
+  "heightLarge": { "message": "สูง (600 px)" },
+
   "sizeLabel": { "message": "ขนาดป็อปอัป" },
   "sizeSmall": { "message": "เล็ก (372 px)" },
   "sizeMedium": { "message": "กลาง (500 px)" },

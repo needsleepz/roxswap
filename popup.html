@@ -37,6 +37,17 @@
 
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
+      <div id="repairBar" class="repair" hidden>
+        <div class="repair-text">
+          <strong id="repairName"></strong>
+          <span data-i18n="repairHint"></span>
+        </div>
+        <div class="repair-actions">
+          <button id="repairSave" class="primary" data-i18n="repairSave"></button>
+          <button id="repairCancel" class="ghost" data-i18n="repairCancel"></button>
+        </div>
+      </div>
+
       <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
         <div class="progress-fill"></div>
         <span class="progress-text"></span>
@@ -50,8 +61,14 @@
       </div>
 
       <div id="bulkBar" class="bulk" hidden>
+        <label class="bulk-all">
+          <input type="checkbox" id="bulkAll" />
+          <span data-i18n="selectAll"></span>
+        </label>
         <span id="bulkCount" class="bulk-count"></span>
         <select id="bulkGroup" data-i18n-aria="titleGroup"></select>
+        <button id="bulkCopy" class="ghost" data-i18n="copySelected"></button>
+        <button id="bulkExport" class="ghost" data-i18n="exportSelected"></button>
         <button id="bulkDelete" class="danger" data-i18n="delete"></button>
         <button id="bulkClear" class="ghost" data-i18n="cancel"></button>
       </div>
@@ -97,6 +114,7 @@
             <select class="group" data-i18n-aria="titleGroup"></select>
             <button class="fav" data-i18n-aria="titleFav">☆</button>
             <button class="swap" data-i18n-aria="titleSwap">⇄</button>
+            <button class="repair" data-i18n-aria="repair">🛠</button>
             <button class="copy" data-i18n-aria="titleCopy">⧉</button>
             <button class="profile" data-i18n-aria="titleProfile">↗</button>
             <button class="del" data-i18n-aria="titleDelete">🗑</button>

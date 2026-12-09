@@ -29,6 +29,13 @@ const exportBtn = document.getElementById('exportBtn');
 const importBtn = document.getElementById('importBtn');
 const importFile = document.getElementById('importFile');
 const footEl = document.getElementById('foot');
+const repairBar = document.getElementById('repairBar');
+const repairName = document.getElementById('repairName');
+const repairSave = document.getElementById('repairSave');
+const repairCancel = document.getElementById('repairCancel');
+const bulkAll = document.getElementById('bulkAll');
+const bulkCopy = document.getElementById('bulkCopy');
+const bulkExport = document.getElementById('bulkExport');
 
 const state = {
   accounts: [],
@@ -42,6 +49,9 @@ const state = {
   selected: new Set(),
   busy: false,
   detected: false,
+  visible: [],
+  repairingId: null,
+  filterRestored: false,
 };
 
 let noticeTimer = 0;
@@ -82,8 +92,30 @@ function setBusy(button, busy, label) {
   if (label !== undefined) button.textContent = label;
 }
 
+function downloadJson(data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `roxswap-${stamp}.json`;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function activeGroupId() {
+  return state.filter.startsWith('g:') ? state.filter.slice(2) : null;
+}
+
 function groupById(id) {
   return state.groups.find((g) => g.id === id) ?? null;
+}
+
+function timeAgo(timestamp) {
+  const minutes = Math.max(0, Math.round((Date.now() - timestamp) / 60000));
+  if (minutes < 2) return t('timeJustNow');
+  if (minutes < 90) return t('timeHoursAgo', Math.round(minutes / 60) || 1);
+  return t('timeHoursAgo', Math.round(minutes / 60));
 }
 
 /** นับจำนวนคุกกี้ที่วางมา (ตัวคั่นแบบเดียวกับฝั่ง service worker) */
@@ -124,6 +156,7 @@ function letterAvatar(name) {
 function matches(account) {
   if (state.filter === 'fav' && !account.favorite) return false;
   if (state.filter === 'expired' && account.status !== 'expired') return false;
+  if (state.filter === 'nogroup' && account.groupId) return false;
   if (state.filter.startsWith('g:') && account.groupId !== state.filter.slice(2)) return false;
 
   const query = state.query.trim().toLowerCase();
@@ -170,7 +203,10 @@ function chip(label, value, options = {}) {
   }
   node.append(document.createTextNode(label));
   node.addEventListener('click', () => {
+    if (state.filter === value) return;
     state.filter = value;
+    state.selected.clear();
+    chrome.storage.local.set({ filter: value });
     render(false);
   });
   if (options.title) node.title = options.title;
@@ -180,6 +216,8 @@ function chip(label, value, options = {}) {
 function renderChips() {
   chipsEl.replaceChildren();
   chipsEl.append(chip(t('chipAll', state.accounts.length), 'all'));
+  const ungrouped = state.accounts.filter((a) => !a.groupId).length;
+  if (ungrouped) chipsEl.append(chip(t('chipNoGroup', ungrouped), 'nogroup'));
   const favCount = state.accounts.filter((a) => a.favorite).length;
   if (favCount) chipsEl.append(chip(t('chipFav', favCount), 'fav'));
   const expiredCount = state.accounts.filter((a) => a.status === 'expired').length;
@@ -284,7 +322,20 @@ function cardFor(account) {
   const expired = node.querySelector('.expired');
   expired.textContent = t('badgeExpired');
   expired.hidden = account.status !== 'expired';
+  expired.title = account.lastChecked
+    ? t('statusChecked', timeAgo(account.lastChecked))
+    : t('statusNever');
   node.classList.toggle('expired-card', account.status === 'expired');
+
+  const repairBtn = node.querySelector('.repair');
+  repairBtn.hidden = account.status !== 'expired';
+  repairBtn.title = t('repair');
+  repairBtn.addEventListener('click', async () => {
+    const res = await send('repair', { id: account.id });
+    if (!res.ok) return notice(errText(res.error), true);
+    notice(t('repairing'));
+    await render(false);
+  });
 
   const pick = node.querySelector('.pick');
   pick.hidden = !state.selecting;
@@ -409,8 +460,16 @@ function updateBulk() {
   bulkBar.hidden = !state.selecting;
   footEl.hidden = state.selecting;
   bulkCount.textContent = t('bulkSelected', state.selected.size);
-  bulkDelete.disabled = state.selected.size === 0;
-  bulkGroup.disabled = state.selected.size === 0;
+  const empty = state.selected.size === 0;
+  bulkDelete.disabled = empty;
+  bulkGroup.disabled = empty;
+  bulkCopy.disabled = empty;
+  bulkExport.disabled = empty;
+
+  const total = state.visible.length;
+  const picked = state.visible.filter((a) => state.selected.has(a.id)).length;
+  bulkAll.checked = total > 0 && picked === total;
+  bulkAll.indeterminate = picked > 0 && picked < total;
 
   const current = bulkGroup.value;
   bulkGroup.replaceChildren();
@@ -434,6 +493,19 @@ async function render(withDetect = true) {
   state.accounts = res.data.accounts;
   state.groups = res.data.groups;
   state.activeId = res.data.activeId;
+  state.repairingId = res.data.repairingId ?? null;
+
+  if (!state.filterRestored) {
+    state.filterRestored = true;
+    const stored = (await chrome.storage.local.get('filter')).filter;
+    if (stored === 'nogroup' || stored === 'fav' || stored === 'expired') state.filter = stored;
+    else if (stored?.startsWith('g:') && state.groups.some((g) => g.id === stored.slice(2))) {
+      state.filter = stored;
+    }
+  }
+  if (state.filter.startsWith('g:') && !state.groups.some((g) => g.id === state.filter.slice(2))) {
+    state.filter = 'all';
+  }
 
   if (withDetect) {
     const detect = await send('detect');
@@ -442,6 +514,11 @@ async function render(withDetect = true) {
   }
 
   const visible = sorted(state.accounts.filter(matches));
+  state.visible = visible;
+
+  const repairing = state.accounts.find((a) => a.id === state.repairingId);
+  repairBar.hidden = !repairing;
+  if (repairing) repairName.textContent = repairing.displayName || repairing.username;
 
   listEl.replaceChildren();
   for (const account of visible) listEl.append(cardFor(account));
@@ -484,7 +561,7 @@ function applyProgress(progress) {
 
 addCurrentBtn.addEventListener('click', async () => {
   setBusy(addCurrentBtn, true, t('addCurrentBusy'));
-  const res = await send('addCurrent');
+  const res = await send('addCurrent', { groupId: activeGroupId() });
   setBusy(addCurrentBtn, false, t('addCurrent'));
   if (!res.ok) return notice(errText(res.error), true);
   notice(t(res.data.created ? 'noticeAdded' : 'noticeUpdated'));
@@ -504,7 +581,7 @@ addCookieBtn.addEventListener('click', async () => {
     });
     if (!ok) return;
     setBusy(addCookieBtn, true, '…');
-    const bulk = await send('addBulk', { text: raw });
+    const bulk = await send('addBulk', { text: raw, groupId: activeGroupId() });
     setBusy(addCookieBtn, false, t('add'));
     if (!bulk.ok) return notice(errText(bulk.error), true);
     cookieInput.value = '';
@@ -514,7 +591,7 @@ addCookieBtn.addEventListener('click', async () => {
   }
 
   setBusy(addCookieBtn, true, '…');
-  const res = await send('addCookie', { cookie: raw });
+  const res = await send('addCookie', { cookie: raw, groupId: activeGroupId() });
   setBusy(addCookieBtn, false, t('add'));
   if (!res.ok) return notice(errText(res.error), true);
   cookieInput.value = '';
@@ -548,6 +625,37 @@ bulkClear.addEventListener('click', () => {
   state.selecting = false;
   selectModeBtn.classList.remove('on');
   render(false);
+});
+
+bulkAll.addEventListener('change', () => {
+  if (bulkAll.checked) {
+    for (const account of state.visible) state.selected.add(account.id);
+  } else {
+    state.selected.clear();
+  }
+  render(false);
+});
+
+bulkCopy.addEventListener('click', async () => {
+  const ids = [...state.selected];
+  if (!ids.length) return;
+  const res = await send('copySelected', { ids });
+  if (!res.ok) return notice(errText(res.error), true);
+  try {
+    await navigator.clipboard.writeText(res.data);
+    notice(t('noticeCopiedAll', res.data.split('\n').length));
+  } catch {
+    notice(t('noticeCopyFailed'), true);
+  }
+});
+
+bulkExport.addEventListener('click', async () => {
+  const ids = [...state.selected];
+  if (!ids.length) return;
+  const res = await send('exportSelected', { ids });
+  if (!res.ok) return notice(errText(res.error), true);
+  downloadJson(res.data);
+  notice(t('noticeExported'));
 });
 
 bulkDelete.addEventListener('click', async () => {
@@ -605,17 +713,24 @@ copyAllBtn.addEventListener('click', async () => {
   }
 });
 
+repairSave.addEventListener('click', async () => {
+  setBusy(repairSave, true, '…');
+  const res = await send('repairSave');
+  setBusy(repairSave, false, t('repairSave'));
+  if (!res.ok) return notice(errText(res.error), true);
+  notice(t('noticeRepaired'));
+  await render();
+});
+
+repairCancel.addEventListener('click', async () => {
+  await send('repairCancel');
+  await render(false);
+});
+
 exportBtn.addEventListener('click', async () => {
   const res = await send('export');
   if (!res.ok) return notice(errText(res.error), true);
-  const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const stamp = new Date().toISOString().slice(0, 10);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `roxswap-${stamp}.json`;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  downloadJson(res.data);
   notice(t('noticeExported'));
 });
 
@@ -711,20 +826,31 @@ searchEl.addEventListener('input', () => {
 
 sortEl.addEventListener('change', () => {
   state.sort = sortEl.value;
+  chrome.storage.local.set({ sort: state.sort });
   render(false);
 });
 
-/** ความกว้างป็อปอัปที่ผู้ใช้เลือก (ค่าเริ่มต้น 680) */
-async function applyWidth() {
-  const stored = (await chrome.storage.local.get('popupWidth')).popupWidth;
-  const width = [372, 500, 680].includes(Number(stored)) ? Number(stored) : 680;
+/** ขนาดป็อปอัปที่ผู้ใช้เลือก (ค่าเริ่มต้น 680 × 600) */
+async function applySize() {
+  const stored = await chrome.storage.local.get(['popupWidth', 'popupHeight']);
+  const width = [372, 500, 680].includes(Number(stored.popupWidth)) ? Number(stored.popupWidth) : 680;
+  const height = [380, 480, 600].includes(Number(stored.popupHeight)) ? Number(stored.popupHeight) : 600;
   document.body.style.width = `${width}px`;
+  document.querySelector('.app').style.maxHeight = `${height}px`;
+}
+
+/** ตัวเลือกการจัดเรียงที่บันทึกไว้ */
+async function applySort() {
+  const stored = (await chrome.storage.local.get('sort')).sort;
+  const value = ['recent', 'name', 'group', 'status'].includes(stored) ? stored : 'recent';
+  state.sort = value;
+  sortEl.value = value;
 }
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
   if (changes.checkProgress) applyProgress(changes.checkProgress.newValue);
-  if (changes.popupWidth) await applyWidth();
+  if (changes.popupWidth || changes.popupHeight) await applySize();
   if (changes.lang) {
     await init();
     apply();
@@ -734,5 +860,6 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 await init();
 apply();
-await applyWidth();
+await applySize();
+await applySort();
 await render();

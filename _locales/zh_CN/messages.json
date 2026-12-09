@@ -1,4 +1,30 @@
 {
+  "copySelected": { "message": "复制所选" },
+  "exportSelected": { "message": "导出所选" },
+
+  "chipNoGroup": { "message": "无分组 $1" },
+  "selectAll": { "message": "全选此分类" },
+
+  "repair": { "message": "修复" },
+  "repairing": { "message": "正在修复" },
+  "repairHint": { "message": "请在刚打开的标签页登录此账号，然后按保存。" },
+  "repairSave": { "message": "保存修复" },
+  "repairCancel": { "message": "取消修复" },
+  "autoCheck": { "message": "自动检测" },
+  "autoCheckHint": { "message": "后台每 4 小时检测一次" },
+  "errRepairMismatch": { "message": "这是另一个账号（$1）" },
+  "errNoRepair": { "message": "没有进行中的修复" },
+  "noticeRepaired": { "message": "已修复账号" },
+  "statusChecked": { "message": "上次检测：$1" },
+  "statusNever": { "message": "从未检测" },
+  "timeJustNow": { "message": "刚刚" },
+  "timeHoursAgo": { "message": "$1 小时前" },
+
+  "heightLabel": { "message": "弹窗高度" },
+  "heightSmall": { "message": "矮 (380 px)" },
+  "heightMedium": { "message": "中等 (480 px)" },
+  "heightLarge": { "message": "高 (600 px)" },
+
   "sizeLabel": { "message": "弹窗大小" },
   "sizeSmall": { "message": "紧凑 (372 px)" },
   "sizeMedium": { "message": "中等 (500 px)" },

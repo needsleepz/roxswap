@@ -1,4 +1,30 @@
 {
+  "copySelected": { "message": "Copiar selecionadas" },
+  "exportSelected": { "message": "Exportar selecionadas" },
+
+  "chipNoGroup": { "message": "Sem grupo $1" },
+  "selectAll": { "message": "Selecionar tudo nesta visão" },
+
+  "repair": { "message": "Reparar" },
+  "repairing": { "message": "Reparando" },
+  "repairHint": { "message": "Entre nesta conta na aba que abriu e clique em Salvar." },
+  "repairSave": { "message": "Salvar reparo" },
+  "repairCancel": { "message": "Cancelar reparo" },
+  "autoCheck": { "message": "Verificação automática" },
+  "autoCheckHint": { "message": "Verifica a cada 4 horas em segundo plano" },
+  "errRepairMismatch": { "message": "Essa é outra conta ($1)" },
+  "errNoRepair": { "message": "Nenhum reparo em andamento" },
+  "noticeRepaired": { "message": "Conta reparada" },
+  "statusChecked": { "message": "Última verificação: $1" },
+  "statusNever": { "message": "Nunca verificada" },
+  "timeJustNow": { "message": "agora mesmo" },
+  "timeHoursAgo": { "message": "há $1 h" },
+
+  "heightLabel": { "message": "Altura do popup" },
+  "heightSmall": { "message": "Baixo (380 px)" },
+  "heightMedium": { "message": "Médio (480 px)" },
+  "heightLarge": { "message": "Alto (600 px)" },
+
   "sizeLabel": { "message": "Tamanho do popup" },
   "sizeSmall": { "message": "Compacto (372 px)" },
   "sizeMedium": { "message": "Médio (500 px)" },

@@ -41,6 +41,24 @@
       </section>
 
       <section class="card">
+        <label class="h2" for="height" data-i18n="heightLabel"></label>
+        <select id="height">
+          <option value="380" data-i18n="heightSmall"></option>
+          <option value="480" data-i18n="heightMedium"></option>
+          <option value="600" data-i18n="heightLarge"></option>
+        </select>
+        <p class="hint" data-i18n="sizeHint"></p>
+      </section>
+
+      <section class="card">
+        <label class="row-check" for="autoCheck">
+          <input type="checkbox" id="autoCheck" />
+          <span data-i18n="autoCheck"></span>
+        </label>
+        <p class="hint" data-i18n="autoCheckHint"></p>
+      </section>
+
+      <section class="card">
         <h2 data-i18n="dataTitle"></h2>
         <p class="hint" data-i18n="dataClearHint"></p>
         <button id="clearAll" class="danger" data-i18n="dataClear"></button>
