@@ -21,7 +21,7 @@
   "emptyFilterSub": { "message": "试试清空搜索或更换筛选条件。" },
   "addCurrent": { "message": "+ 添加当前账号" },
   "addCurrentBusy": { "message": "正在添加…" },
-  "cookiePlaceholder": { "message": "在此粘贴 .ROBLOSECURITY" },
+  "cookiePlaceholder": { "message": "粘贴 .ROBLOSECURITY — 换行、空格、| 或 Roblox 标记分隔均可" },
   "add": { "message": "+ 添加" },
   "checkAll": { "message": "全部检测" },
   "export": { "message": "备份" },
@@ -136,5 +136,11 @@
   "pWarn2": { "message": "与 storage.sync 不同，chrome.storage.local 不会同步到云端。" },
   "pWarn3": { "message": "“复制 Cookie”和“备份”会按你的指令把数据带出本机 — JSON 备份里含有 Cookie。" },
   "pWarn4": { "message": "“全部检测”会临时逐个切换账号，结束后还原你原来的会话。" },
-  "pFoot": { "message": "RoxSwap · 无服务器 · 除非你要求，什么都不会离开你的设备" }
+  "pFoot": { "message": "RoxSwap · 无服务器 · 除非你要求，什么都不会离开你的设备" },
+  "copyAll": { "message": "全部复制" },
+  "bulkImportTitle": { "message": "批量导入" },
+  "bulkImportConfirm": { "message": "找到 $1 个 Cookie，全部添加？" },
+  "bulkImportDone": { "message": "新增 $1 · 更新 $2 · 失败 $3" },
+  "noticeCopiedAll": { "message": "已复制 $1 个 Cookie" },
+  "errNoAccounts": { "message": "还没有账号" }
 }

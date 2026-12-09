@@ -21,7 +21,7 @@
   "emptyFilterSub": { "message": "ลองล้างคำค้นหาหรือเปลี่ยนตัวกรอง" },
   "addCurrent": { "message": "+ เพิ่มบัญชีที่ใช้อยู่" },
   "addCurrentBusy": { "message": "กำลังเพิ่ม…" },
-  "cookiePlaceholder": { "message": "วาง .ROBLOSECURITY ที่นี่" },
+  "cookiePlaceholder": { "message": "วาง .ROBLOSECURITY — คั่นด้วยการขึ้นบรรทัดใหม่ ช่องว่าง | หรือ marker ก็ได้" },
   "add": { "message": "+ เพิ่ม" },
   "checkAll": { "message": "ตรวจสอบทั้งหมด" },
   "export": { "message": "สำรองข้อมูล" },
@@ -136,5 +136,11 @@
   "pWarn2": { "message": "chrome.storage.local ไม่ถูก sync ขึ้นคลาวด์ ต่างจาก storage.sync" },
   "pWarn3": { "message": "“คัดลอกคุกกี้” และ “สำรองข้อมูล” ทำให้ข้อมูลออกจากเครื่องตามที่คุณสั่ง — ไฟล์ JSON มีคุกกี้อยู่ข้างใน" },
   "pWarn4": { "message": "“ตรวจสอบทั้งหมด” จะสลับบัญชีชั่วคราวทีละคน แล้วคืนเซสชันเดิมให้เมื่อจบ" },
-  "pFoot": { "message": "RoxSwap · ไม่มีเซิร์ฟเวอร์ · ไม่มีอะไรออกจากเครื่องคุณโดยไม่จำเป็น" }
+  "pFoot": { "message": "RoxSwap · ไม่มีเซิร์ฟเวอร์ · ไม่มีอะไรออกจากเครื่องคุณโดยไม่จำเป็น" },
+  "copyAll": { "message": "คัดลอกทั้งหมด" },
+  "bulkImportTitle": { "message": "นำเข้าหลายบัญชี" },
+  "bulkImportConfirm": { "message": "พบ $1 คุกกี้ จะเพิ่มทั้งหมดไหม?" },
+  "bulkImportDone": { "message": "เพิ่ม $1 · อัปเดต $2 · ล้มเหลว $3" },
+  "noticeCopiedAll": { "message": "คัดลอกแล้ว $1 รายการ" },
+  "errNoAccounts": { "message": "ยังไม่มีบัญชี" }
 }

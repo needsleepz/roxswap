@@ -21,7 +21,7 @@
   "emptyFilterSub": { "message": "Try clearing the search or changing the filter." },
   "addCurrent": { "message": "+ Add current account" },
   "addCurrentBusy": { "message": "Adding…" },
-  "cookiePlaceholder": { "message": "Paste .ROBLOSECURITY here" },
+  "cookiePlaceholder": { "message": "Paste .ROBLOSECURITY — newline, space, | or the Roblox marker all work" },
   "add": { "message": "+ Add" },
   "checkAll": { "message": "Check all" },
   "export": { "message": "Back up" },
@@ -136,5 +136,11 @@
   "pWarn2": { "message": "chrome.storage.local is not synced to the cloud, unlike storage.sync." },
   "pWarn3": { "message": "“Copy cookie” and “Back up” move data out on your command — the JSON backup contains cookies." },
   "pWarn4": { "message": "“Check all” switches through accounts temporarily and restores your original session afterwards." },
-  "pFoot": { "message": "RoxSwap · no server · nothing leaves your device unless you ask" }
+  "pFoot": { "message": "RoxSwap · no server · nothing leaves your device unless you ask" },
+  "copyAll": { "message": "Copy all" },
+  "bulkImportTitle": { "message": "Bulk import" },
+  "bulkImportConfirm": { "message": "Found $1 cookie values. Add them all?" },
+  "bulkImportDone": { "message": "Added $1 · updated $2 · failed $3" },
+  "noticeCopiedAll": { "message": "Copied $1 cookies" },
+  "errNoAccounts": { "message": "No accounts yet" }
 }

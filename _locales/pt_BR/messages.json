@@ -21,7 +21,7 @@
   "emptyFilterSub": { "message": "Tente limpar a busca ou trocar o filtro." },
   "addCurrent": { "message": "+ Adicionar conta atual" },
   "addCurrentBusy": { "message": "Adicionando…" },
-  "cookiePlaceholder": { "message": "Cole o .ROBLOSECURITY aqui" },
+  "cookiePlaceholder": { "message": "Cole o .ROBLOSECURITY — linha nova, espaço, | ou o marcador do Roblox funcionam" },
   "add": { "message": "+ Adicionar" },
   "checkAll": { "message": "Verificar todas" },
   "export": { "message": "Backup" },
@@ -136,5 +136,11 @@
   "pWarn2": { "message": "O chrome.storage.local não sincroniza na nuvem, ao contrário do storage.sync." },
   "pWarn3": { "message": "“Copiar cookie” e “Backup” tiram dados a seu pedido — o JSON contém cookies." },
   "pWarn4": { "message": "“Verificar todas” troca de conta temporariamente e restaura sua sessão original no final." },
-  "pFoot": { "message": "RoxSwap · sem servidor · nada sai do seu dispositivo sem você pedir" }
+  "pFoot": { "message": "RoxSwap · sem servidor · nada sai do seu dispositivo sem você pedir" },
+  "copyAll": { "message": "Copiar todas" },
+  "bulkImportTitle": { "message": "Importação em massa" },
+  "bulkImportConfirm": { "message": "Encontrados $1 cookies. Adicionar todos?" },
+  "bulkImportDone": { "message": "Adicionados $1 · atualizados $2 · falharam $3" },
+  "noticeCopiedAll": { "message": "$1 cookies copiados" },
+  "errNoAccounts": { "message": "Nenhuma conta ainda" }
 }

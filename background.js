@@ -244,49 +244,20 @@ async function addCurrentAccount() {
   return { account, created };
 }
 
-function parseCookieString(raw) {
-  const text = String(raw || '').trim();
-  if (!text) throw fail('errPasteFirst');
-
-  const pairs = [];
-  if (text.includes('=')) {
-    for (const part of text.split(';')) {
-      const chunk = part.trim();
-      if (!chunk) continue;
-      const index = chunk.indexOf('=');
-      if (index < 1) continue;
-      pairs.push([chunk.slice(0, index).trim(), chunk.slice(index + 1).trim()]);
-    }
-  } else {
-    pairs.push(['.ROBLOSECURITY', text]);
+async function addAccountFromCookie(raw) {
+  const tokens = extractSecurityTokens(raw);
+  if (!String(raw || '').trim()) throw fail('errPasteFirst');
+  if (!tokens.length) throw fail('errNoSecurity');
+  if (tokens.length > 1) {
+    const bulk = await addAccountsFromText(raw);
+    return { bulk: true, ...bulk };
   }
 
-  const security = pairs.find(([name]) => name === '.ROBLOSECURITY');
-  if (!security) throw fail('errNoSecurity');
-  if (security[1].length < 100) throw fail('errTooShort');
-  return pairs;
-}
-
-async function addAccountFromCookie(raw) {
-  const pairs = parseCookieString(raw);
   const previous = await snapshotCookies();
   const previousIdentity = await fetchIdentity();
 
   await clearRobloxCookies();
-  const now = Math.floor(Date.now() / 1000);
-  const expiry = now + 60 * 60 * 24 * 365;
-  const failures = await restoreCookies(
-    pairs.map(([name, value]) => ({
-      name,
-      value,
-      domain: '.roblox.com',
-      path: '/',
-      secure: true,
-      httpOnly: true,
-      sameSite: 'no_restriction',
-      expirationDate: expiry,
-    })),
-  );
+  const failures = await restoreCookies([securityCookie(tokens[0])]);
 
   const identity = await fetchIdentity();
   if (!identity) {
@@ -339,6 +310,101 @@ async function switchAccount(id) {
 
   const reloaded = await reloadRobloxTabs();
   return { account: target, reloaded };
+}
+
+const WARNING_MARKER = /_?\|WARNING:[\s\S]*?\|_/g;
+const COOKIE_NAME = /^\.?[A-Za-z0-9_]+$/;
+
+/**
+ * แยกข้อความที่วางมาเป็นรายการค่า .ROBLOSECURITY
+ * รองรับ: ขึ้นบรรทัดใหม่, เว้นวรรค, คั่นด้วย "|", ต่อกันด้วย marker ของ Roblox,
+ * และสตริงคุกกี้แบบ `name=value; ...`
+ */
+function extractSecurityTokens(raw) {
+  const tokens = [];
+  const push = (value) => {
+    const token = String(value || '').trim();
+    if (token.length >= 100 && !tokens.includes(token)) tokens.push(token);
+  };
+
+  // ตัด marker ทิ้งโดยใช้มันเป็นตัวคั่นไปในตัว
+  for (const chunk of String(raw || '').split(WARNING_MARKER)) {
+    for (const piece of chunk.split(/[\s|]+/)) {
+      const line = piece.trim();
+      if (!line) continue;
+
+      const head = line.slice(0, line.indexOf('='));
+      if (line.includes('=') && COOKIE_NAME.test(head.trim())) {
+        for (const part of line.split(';')) {
+          const pair = part.trim();
+          const index = pair.indexOf('=');
+          if (index < 1) continue;
+          if (pair.slice(0, index).trim() !== '.ROBLOSECURITY') continue;
+          push(pair.slice(index + 1));
+        }
+        continue;
+      }
+
+      push(line);
+    }
+  }
+
+  return tokens;
+}
+
+function securityCookie(value) {
+  return {
+    name: '.ROBLOSECURITY',
+    value,
+    domain: '.roblox.com',
+    path: '/',
+    secure: true,
+    httpOnly: true,
+    sameSite: 'no_restriction',
+    expirationDate: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
+  };
+}
+
+async function addAccountsFromText(raw) {
+  const tokens = extractSecurityTokens(raw);
+  if (!tokens.length) throw fail('errNoSecurity');
+
+  const previous = await snapshotCookies();
+  const previousIdentity = await fetchIdentity();
+  const result = { added: 0, updated: 0, failed: [] };
+
+  for (let index = 0; index < tokens.length; index += 1) {
+    await clearRobloxCookies();
+    await restoreCookies([securityCookie(tokens[index])]);
+    const identity = await fetchIdentity();
+    if (!identity) {
+      result.failed.push(index + 1);
+      continue;
+    }
+    const cookies = await snapshotCookies();
+    const { created } = await upsertAccount(identity, cookies);
+    if (created) result.added += 1;
+    else result.updated += 1;
+  }
+
+  await clearRobloxCookies();
+  await restoreCookies(previous);
+  if (previousIdentity) {
+    const accounts = await getAccounts();
+    const back = accounts.find((a) => a.userId === previousIdentity.userId);
+    if (back) await setActiveId(back.id);
+  }
+  await reloadRobloxTabs();
+  return result;
+}
+
+async function copyAllSecurity() {
+  const accounts = await getAccounts();
+  const lines = accounts
+    .map((account) => account.cookies?.find((cookie) => cookie.name === '.ROBLOSECURITY')?.value)
+    .filter(Boolean);
+  if (!lines.length) throw fail('errNoAccounts');
+  return lines.join('\n');
 }
 
 async function deleteAccount(id) {
@@ -666,6 +732,8 @@ const handlers = {
   detect: () => detectCurrent(),
   addCurrent: () => addCurrentAccount(),
   addCookie: (msg) => addAccountFromCookie(msg.cookie),
+  addBulk: (msg) => addAccountsFromText(msg.text),
+  copyAll: () => copyAllSecurity(),
   switch: (msg) => switchAccount(msg.id),
   remove: (msg) => deleteAccount(msg.id),
   removeMany: (msg) => deleteMany(msg.ids),

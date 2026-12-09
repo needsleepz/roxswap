@@ -24,6 +24,7 @@ const bulkGroup = document.getElementById('bulkGroup');
 const bulkDelete = document.getElementById('bulkDelete');
 const bulkClear = document.getElementById('bulkClear');
 const checkAllBtn = document.getElementById('checkAll');
+const copyAllBtn = document.getElementById('copyAll');
 const exportBtn = document.getElementById('exportBtn');
 const importBtn = document.getElementById('importBtn');
 const importFile = document.getElementById('importFile');
@@ -82,6 +83,29 @@ function setBusy(button, busy, label) {
 
 function groupById(id) {
   return state.groups.find((g) => g.id === id) ?? null;
+}
+
+/** นับจำนวนคุกกี้ที่วางมา (ตัวคั่นแบบเดียวกับฝั่ง service worker) */
+function countTokens(text) {
+  const seen = new Set();
+  for (const chunk of text.split(/_?\|WARNING:[\s\S]*?\|_/g)) {
+    for (const piece of chunk.split(/[\s|]+/)) {
+      const line = piece.trim();
+      if (!line) continue;
+      const head = line.slice(0, line.indexOf('='));
+      if (line.includes('=') && /^\.?[A-Za-z0-9_]+$/.test(head.trim())) {
+        for (const part of line.split(';')) {
+          const index = part.indexOf('=');
+          if (index > 0 && part.slice(0, index).trim() === '.ROBLOSECURITY') {
+            seen.add(part.slice(index + 1).trim());
+          }
+        }
+        continue;
+      }
+      if (line.length >= 100) seen.add(line);
+    }
+  }
+  return seen.size;
 }
 
 /** รูปสำรองเมื่อยังไม่มี/โหลดรูปจริงไม่ได้ */
@@ -229,7 +253,12 @@ function cardFor(account) {
   });
   if (!account.avatar) {
     send('avatar', { id: account.id }).then((res) => {
-      if (res.ok && res.data) avatar.src = res.data;
+      if (!res.ok || !res.data) return;
+      const probe = new Image();
+      probe.onload = () => {
+        avatar.src = res.data;
+      };
+      probe.src = res.data;
     });
   }
 
@@ -461,6 +490,25 @@ addCurrentBtn.addEventListener('click', async () => {
 addCookieBtn.addEventListener('click', async () => {
   const raw = cookieInput.value.trim();
   if (!raw) return notice(t('errPasteFirst'), true);
+
+  const count = countTokens(raw);
+  if (count > 1) {
+    const ok = await confirmDialog({
+      title: t('bulkImportTitle'),
+      message: t('bulkImportConfirm', count),
+      confirmLabel: t('add'),
+    });
+    if (!ok) return;
+    setBusy(addCookieBtn, true, '…');
+    const bulk = await send('addBulk', { text: raw });
+    setBusy(addCookieBtn, false, t('add'));
+    if (!bulk.ok) return notice(errText(bulk.error), true);
+    cookieInput.value = '';
+    notice(t('bulkImportDone', bulk.data.added, bulk.data.updated, bulk.data.failed.length));
+    await render();
+    return;
+  }
+
   setBusy(addCookieBtn, true, '…');
   const res = await send('addCookie', { cookie: raw });
   setBusy(addCookieBtn, false, t('add'));
@@ -540,6 +588,17 @@ checkAllBtn.addEventListener('click', async () => {
   }
   notice(t('noticeChecked', res.data.ok, res.data.bad));
   await render();
+});
+
+copyAllBtn.addEventListener('click', async () => {
+  const res = await send('copyAll');
+  if (!res.ok) return notice(errText(res.error), true);
+  try {
+    await navigator.clipboard.writeText(res.data);
+    notice(t('noticeCopiedAll', res.data.split('\n').length));
+  } catch {
+    notice(t('noticeCopyFailed'), true);
+  }
 });
 
 exportBtn.addEventListener('click', async () => {
