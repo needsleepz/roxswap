@@ -7,6 +7,7 @@
 [![Privacy: 100% local](https://img.shields.io/badge/privacy-100%25%20local-3ddc97.svg)](#privacy)
 [![Languages: 5](https://img.shields.io/badge/languages-5-ff7ac8.svg)](#languages)
 [![Free forever](https://img.shields.io/badge/price-free%20forever-ffc94a.svg)](#free-and-non-commercial)
+[![Latest release](https://img.shields.io/github/v/release/needsleepz/roxswap?color=7c3aed)](https://github.com/needsleepz/roxswap/releases/latest)
 
 ![RoxSwap popup](docs/preview.png)
 
@@ -58,7 +59,11 @@ in-extension privacy page (`privacy.html`) and in [SECURITY.md](SECURITY.md).
 - Chrome, Edge or Brave **116+** (Manifest V3)
 - A normal browser profile — no developer account needed
 
-## Install (unpacked)
+## Install
+
+**Fastest way:** grab the latest [release](https://github.com/needsleepz/roxswap/releases/latest) — download the `.zip`, extract it, then load it as unpacked below. A signed `.crx` is attached too.
+
+### From source (unpacked)
 
 1. Open `chrome://extensions`
 2. Turn on **Developer mode**
@@ -145,7 +150,11 @@ and keep the no-backend, no-dependency rule intact.
 RoxSwap เป็นทางเลือกโอเพนซอร์สสำหรับคนที่ไม่อยากฝากคุกกี้ไว้กับเว็บคนอื่น
 เก็บ snapshot คุกกี้ของแต่ละบัญชีไว้ในเครื่อง สลับเข้าออกให้เอง และยืนยันตัวตนกับ Roblox จริงก่อนบันทึกทุกครั้ง
 
-### ติดตั้ง
+### ดาวน์โหลด
+
+โหลดจาก [Releases](https://github.com/needsleepz/roxswap/releases/latest) — แตกไฟล์ `.zip` แล้วโหลดแบบ unpacked หรือลากไฟล์ `.crx` ลงใน `chrome://extensions`
+
+### ติดตั้งจากซอร์ส
 
 1. เปิด `chrome://extensions` → เปิด **Developer mode**
 2. กด **Load unpacked** แล้วเลือกโฟลเดอร์นี้
