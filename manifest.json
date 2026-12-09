@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Box Swap — Roblox Account Switcher",
+  "short_name": "Box Swap",
+  "version": "1.0.0",
+  "description": "สลับบัญชี Roblox ได้ไม่จำกัด เก็บข้อมูลไว้ในเครื่อง 100% ไม่ส่งออกไปที่ใด",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "cookies", "tabs", "unlimitedStorage"],
+  "host_permissions": ["https://*.roblox.com/*", "https://roblox.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Box Swap",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "privacy.html"
+}

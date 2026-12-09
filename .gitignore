@@ -1,0 +1,19 @@
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# build / packaging output
+*.crx
+*.pem
+*.zip
+dist/
+build/
+
+# local test profiles
+.chrome-profile/

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>Box Swap</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="bar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">B</span>
+          <div class="brand-text">
+            <strong>Box Swap</strong>
+            <span id="count" class="count">0 บัญชี</span>
+          </div>
+        </div>
+        <div class="bar-actions">
+          <button id="selectMode" class="icon-btn" title="เลือกหลายบัญชี" aria-label="เลือกหลายบัญชี">☑</button>
+          <button id="refresh" class="icon-btn" title="โหลดแท็บ Roblox ใหม่" aria-label="โหลดแท็บใหม่">⟳</button>
+          <button id="privacy" class="icon-btn" title="ความเป็นส่วนตัว" aria-label="ความเป็นส่วนตัว">🔒</button>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <input id="search" type="search" autocomplete="off" placeholder="ค้นหาชื่อ / @user / ID" />
+        <select id="sort" title="เรียงลำดับ">
+          <option value="recent">ล่าสุด</option>
+          <option value="name">ชื่อ A–Z</option>
+          <option value="group">ตามกลุ่ม</option>
+          <option value="status">สถานะ</option>
+        </select>
+      </div>
+
+      <div id="chips" class="chips"></div>
+
+      <div id="notice" class="notice" hidden></div>
+
+      <div id="progress" class="progress" hidden>
+        <div class="progress-fill"></div>
+        <span class="progress-text"></span>
+      </div>
+
+      <main id="list" class="list" aria-live="polite"></main>
+
+      <div id="empty" class="empty" hidden>
+        <p class="empty-title">ยังไม่มีบัญชี</p>
+        <p class="empty-sub">ล็อกอิน Roblox ในแท็บนี้แล้วกดปุ่มด้านล่าง หรือวางคุกกี้เอง</p>
+      </div>
+
+      <div id="bulkBar" class="bulk" hidden>
+        <span id="bulkCount" class="bulk-count">0 ที่เลือก</span>
+        <select id="bulkGroup" title="ย้ายไปกลุ่ม">
+          <option value="">ย้ายไปกลุ่ม…</option>
+        </select>
+        <button id="bulkDelete" class="danger">ลบ</button>
+        <button id="bulkClear" class="ghost">ยกเลิก</button>
+      </div>
+
+      <footer id="foot" class="foot">
+        <button id="addCurrent" class="primary">+ เพิ่มบัญชีที่ใช้อยู่</button>
+
+        <div class="cookie-row">
+          <input
+            id="cookieInput"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="วาง .ROBLOSECURITY ที่นี่"
+          />
+          <button id="addCookie" class="ghost">+ เพิ่ม</button>
+        </div>
+
+        <div class="tools">
+          <button id="checkAll" class="link">ตรวจสอบทั้งหมด</button>
+          <button id="exportBtn" class="link">สำรองข้อมูล</button>
+          <button id="importBtn" class="link">กู้คืน</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+        </div>
+
+        <p class="privacy-line">เก็บในเครื่อง 100% · ไม่มีเซิร์ฟเวอร์ · ไม่มี analytics</p>
+      </footer>
+    </div>
+
+    <template id="cardTemplate">
+      <article class="card">
+        <input class="pick" type="checkbox" aria-label="เลือกบัญชี" />
+        <img class="avatar" alt="" loading="lazy" />
+        <div class="card-body">
+          <div class="names">
+            <span class="display"></span>
+            <span class="username"></span>
+          </div>
+          <span class="uid"></span>
+          <span class="note" hidden></span>
+          <div class="card-actions">
+            <select class="group" title="กลุ่ม"></select>
+            <button class="fav" title="ปักหมุด">☆</button>
+            <button class="swap" title="สลับไปบัญชีนี้">⇄</button>
+            <button class="copy" title="คัดลอกคุกกี้">⧉</button>
+            <button class="profile" title="เปิดโปรไฟล์">↗</button>
+            <button class="del" title="ลบบัญชี">🗑</button>
+          </div>
+        </div>
+        <span class="badge" hidden>กำลังใช้</span>
+        <span class="expired" hidden>หมดอายุ</span>
+      </article>
+    </template>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>
